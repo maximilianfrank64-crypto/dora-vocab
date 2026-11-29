@@ -46,6 +46,19 @@
     $('answers').hidden = !open;
   }
 
+  // Reads the card aloud with the device's own Japanese voice (no service, no key).
+  function say() {
+    const card = pending[0];
+    if (!card) return;
+    const u = new SpeechSynthesisUtterance(card.jp.replace(/[~～〜]/g, '').split('→')[0]);
+    u.lang = 'ja-JP';
+    u.rate = 0.85;
+    const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('ja'));
+    if (voice) u.voice = voice;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
   function reply(good) {
     const card = pending.shift();
     if (!card) return;
@@ -116,6 +129,8 @@
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('reveal').addEventListener('click', () => { open = true; show(); });
+  if ('speechSynthesis' in window) { $('say').addEventListener('click', say); speechSynthesis.getVoices(); }
+  else $('say').hidden = true;
   $('again').addEventListener('click', () => reply(false));
   $('good').addEventListener('click', () => reply(true));
   $('own-form').addEventListener('submit', addOwn);
