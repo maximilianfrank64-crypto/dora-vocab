@@ -48,6 +48,10 @@
 
   // Reads the card aloud with the device's own Japanese voice (no service, no key).
   function say() {
+    if (!('speechSynthesis' in window)) {
+      $('warning').textContent = 'No audio in this browser. Open this page in Safari or Chrome.';
+      return;
+    }
     const card = pending[0];
     if (!card) return;
     const u = new SpeechSynthesisUtterance(card.jp.replace(/[~～〜]/g, '').split('→')[0]);
@@ -129,8 +133,8 @@
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('reveal').addEventListener('click', () => { open = true; show(); });
-  if ('speechSynthesis' in window) { $('say').addEventListener('click', say); speechSynthesis.getVoices(); }
-  else $('say').hidden = true;
+  $('say').addEventListener('click', say);
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
   $('again').addEventListener('click', () => reply(false));
   $('good').addEventListener('click', () => reply(true));
   $('own-form').addEventListener('submit', addOwn);
