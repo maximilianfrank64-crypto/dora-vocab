@@ -1,0 +1,132 @@
+// User interface. All data stays in this browser (localStorage). Text is only set via textContent.
+(function () {
+  const KEY = 'dora-vocab-v1';
+  const L = window.Logic;
+  const $ = id => document.getElementById(id);
+  let data = null, state = L.emptyState(), deck = 'vocab', pending = [], open = false;
+
+  function load() {
+    try { state = L.cleanState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { state = L.emptyState(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { $('warning').textContent = 'Your browser does not allow saving. Progress is lost when you close this page.'; }
+  }
+  const today = () => L.dayString(new Date());
+  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : L.kanaCards(data);
+
+  function start() {
+    pending = L.queue(cards(), state, today());
+    open = false;
+    show();
+  }
+
+  function show() {
+    const card = pending[0];
+    $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
+    $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
+    $('unlocked').textContent = state.upto ? 'Words unlocked up to video ' + Math.min(state.upto, data.videos.length) : 'No video unlocked yet';
+    $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible today' : '';
+    $('card').hidden = !card;
+    $('empty').hidden = !!card;
+    if (!card) {
+      const all = cards();
+      if (!all.length) $('empty').textContent = "No words yet. Open the app link in Dora's message to unlock words, or add your own word below.";
+      else if (!L.newLeft(state, today()) && all.some(c => !state.cards[c.id])) $('empty').textContent = 'Done for today. You reached ' + L.NEW_PER_DAY + ' new cards, more tomorrow.';
+      else $('empty').textContent = 'Done for today. Nothing is due right now.';
+      return;
+    }
+    $('front').textContent = card.jp;
+    $('romaji').textContent = card.romaji;
+    $('english').textContent = card.en;
+    $('hook').textContent = card.merk ? 'Memory hook: ' + card.merk : '';
+    $('back').hidden = !open;
+    $('reveal').hidden = open;
+    $('answers').hidden = !open;
+  }
+
+  function reply(good) {
+    const card = pending.shift();
+    if (!card) return;
+    L.answer(state, card.id, good, today());
+    if (!good) pending.push(card); // comes again in this round
+    save();
+    open = false;
+    show();
+  }
+
+  function showOwn() {
+    const list = $('own-list');
+    list.textContent = '';
+    for (const w of state.own) {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = w.jp + (w.romaji ? ' (' + w.romaji + ')' : '') + ' = ' + w.en;
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = 'Delete';
+      del.addEventListener('click', () => {
+        if (!confirm('Delete "' + w.jp + '"?')) return;
+        state.own = state.own.filter(x => x.id !== w.id);
+        delete state.cards[w.id];
+        save(); showOwn(); start();
+      });
+      li.append(span, del);
+      list.append(li);
+    }
+  }
+
+  function addOwn(event) {
+    event.preventDefault();
+    const val = n => $('f-' + n).value.trim();
+    if (!val('jp') || !val('en')) return;
+    state.own.push({ id: 'o:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), jp: val('jp'), romaji: val('romaji'), en: val('en'), merk: val('merk') });
+    save();
+    $('own-form').reset();
+    showOwn(); start();
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(Object.assign({ app: 'dora-vocab' }, state), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dora-vocab-backup-' + today() + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    file.text().then(text => {
+      const raw = JSON.parse(text);
+      if (!raw || raw.app !== 'dora-vocab') throw new Error('not a backup');
+      if (!confirm('Replace the progress on this device with the backup?')) return;
+      const upto = state.upto;
+      state = L.unlock(L.cleanState(raw), upto);
+      save(); showOwn(); start();
+      $('backup-info').textContent = 'Backup loaded.';
+    }).catch(() => { $('backup-info').textContent = 'This file is not a Dora vocab backup.'; });
+    event.target.value = '';
+  }
+
+  $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
+  $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
+  $('reveal').addEventListener('click', () => { open = true; show(); });
+  $('again').addEventListener('click', () => reply(false));
+  $('good').addEventListener('click', () => reply(true));
+  $('own-form').addEventListener('submit', addOwn);
+  $('export').addEventListener('click', exportBackup);
+  $('import').addEventListener('change', importBackup);
+
+  load();
+  L.unlock(state, new URLSearchParams(location.search).get('upto'));
+  save();
+  fetch('words.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    data = d;
+    showOwn();
+    start();
+  }).catch(() => { $('warning').textContent = 'Could not load the words. Please reload the page.'; });
+})();

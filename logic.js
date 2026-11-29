@@ -1,0 +1,88 @@
+// Pure learning logic (browser and node). Leitner boxes, daily limit for new cards.
+(function (root) {
+  const DAYS = [0, 1, 3, 7, 14, 30];
+  const NEW_PER_DAY = 15;
+
+  function dayString(date) {
+    const p = n => String(n).padStart(2, '0');
+    return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate());
+  }
+  function addDays(day, n) {
+    const [y, m, d] = day.split('-').map(Number);
+    return dayString(new Date(y, m - 1, d + n));
+  }
+
+  function emptyState() { return { upto: 0, cards: {}, own: [], newDay: '', newCount: 0 }; }
+
+  // Accepts anything (old storage, imported file) and returns a clean state.
+  function cleanState(raw) {
+    const s = emptyState();
+    if (!raw || typeof raw !== 'object') return s;
+    s.upto = Math.max(0, Math.floor(Number(raw.upto)) || 0);
+    if (raw.cards && typeof raw.cards === 'object') {
+      for (const [id, c] of Object.entries(raw.cards)) {
+        if (c && Number.isInteger(c.box) && c.box >= 0 && c.box < DAYS.length && /^\d{4}-\d{2}-\d{2}$/.test(c.due)) s.cards[id] = { box: c.box, due: c.due };
+      }
+    }
+    if (Array.isArray(raw.own)) {
+      for (const w of raw.own) {
+        if (w && typeof w.id === 'string' && w.jp && w.en) {
+          s.own.push({ id: w.id, jp: String(w.jp), romaji: String(w.romaji || ''), en: String(w.en), merk: String(w.merk || '') });
+        }
+      }
+    }
+    s.newDay = String(raw.newDay || '');
+    s.newCount = Math.max(0, Math.floor(Number(raw.newCount)) || 0);
+    return s;
+  }
+
+  // ?upto=N never lowers what is already unlocked.
+  function unlock(state, value) {
+    const n = Math.floor(Number(value));
+    if (n > state.upto) state.upto = n;
+    return state;
+  }
+
+  function vocabCards(data, state) {
+    const cards = [], seen = new Set();
+    for (const v of data.videos) {
+      if (v.nr > state.upto) continue;
+      for (const w of v.woerter) {
+        const id = 'v:' + w.jp + '|' + w.romaji;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        cards.push({ id, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk });
+      }
+    }
+    return cards.concat(state.own);
+  }
+  function kanaCards(data) {
+    return data.hiragana.map(k => ({ id: 'h:' + k.jp, jp: k.jp, romaji: k.romaji, en: '', merk: k.merk }));
+  }
+
+  function newLeft(state, today) {
+    return state.newDay === today ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
+  }
+
+  // Due reviews first, then new cards up to what is left of today's limit.
+  function queue(cards, state, today) {
+    const due = cards.filter(c => state.cards[c.id] && state.cards[c.id].due <= today);
+    const fresh = cards.filter(c => !state.cards[c.id]).slice(0, newLeft(state, today));
+    return due.concat(fresh);
+  }
+
+  function answer(state, id, good, today) {
+    const old = state.cards[id];
+    if (!old) {
+      if (state.newDay !== today) { state.newDay = today; state.newCount = 0; }
+      state.newCount += 1;
+    }
+    const box = good ? Math.min(DAYS.length - 1, (old ? old.box : 0) + 1) : 0;
+    state.cards[id] = { box, due: addDays(today, DAYS[box]) };
+    return state;
+  }
+
+  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, newLeft, queue, answer };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Logic = api;
+})(this);
