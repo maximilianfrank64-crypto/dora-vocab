@@ -40,6 +40,7 @@
     $('romaji').textContent = card.romaji;
     $('english').textContent = card.en;
     $('hook').textContent = card.merk ? 'Memory hook: ' + card.merk : '';
+    $('romaji').hidden = deck === 'kana' && !open; // vocabulary: reading helps; kana deck: reading is the answer
     $('back').hidden = !open;
     $('reveal').hidden = open;
     $('answers').hidden = !open;
