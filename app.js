@@ -15,7 +15,25 @@
   const today = () => L.dayString(new Date());
   const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : L.kanaCards(data);
 
+  // Every word that is in the app right now (unlocked videos plus own words).
+  function showAll() {
+    const words = L.vocabCards(data, state);
+    $('all-title').textContent = 'All words (' + words.length + ')';
+    $('all-list').textContent = '';
+    for (const w of words) {
+      const li = document.createElement('li');
+      const jp = document.createElement('b');
+      jp.lang = 'ja';
+      jp.textContent = w.jp;
+      const info = document.createElement('small');
+      info.textContent = w.en + (state.cards[w.id] ? '' : ' (new)');
+      li.append(jp, w.romaji, info);
+      $('all-list').append(li);
+    }
+  }
+
   function start() {
+    showAll();
     pending = L.queue(cards(), state, today());
     open = false;
     show();
@@ -69,6 +87,7 @@
     L.answer(state, card.id, good, today());
     if (!good) pending.push(card); // comes again in this round
     save();
+    showAll();
     open = false;
     show();
   }

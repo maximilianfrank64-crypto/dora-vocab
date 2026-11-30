@@ -66,6 +66,9 @@ input { width: 100%; background: var(--bg); font-size: 1rem; }
 ul { list-style: none; padding: 0; margin-bottom: 0; }
 li { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; overflow-wrap: anywhere; }
 li span { min-width: 0; }
+#all-list li { display: block; border-top: 1px solid var(--line); padding-top: 8px; }
+#all-list b { font-family: var(--font-ja); font-size: 1.25rem; font-weight: 500; margin-right: 8px; }
+#all-list small { display: block; color: var(--soft); font-size: .875rem; }
 .file { display: block; text-align: center; position: relative; }
 .file input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
 #warning { color: var(--again); }
@@ -107,6 +110,11 @@ li span { min-width: 0; }
   <p class="card" id="empty" hidden></p>
 
   <details>
+    <summary id="all-title">All words</summary>
+    <ul id="all-list"></ul>
+  </details>
+
+  <details>
     <summary>My own words</summary>
     <form id="own-form">
       <input id="f-jp" placeholder="Japanese" aria-label="Japanese" required lang="ja">
@@ -129,6 +137,6 @@ li span { min-width: 0; }
   </details>
 
   <script src="logic.js?v=4"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
