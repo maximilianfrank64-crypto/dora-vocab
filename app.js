@@ -25,13 +25,13 @@
     const card = pending[0];
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
     $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
-    $('unlocked').textContent = state.upto ? 'Words unlocked up to video ' + Math.min(state.upto, data.videos.length) : 'No video unlocked yet';
+    $('upto').value = String(Math.min(state.upto, data.videos.length));
     $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible today' : '';
     $('card').hidden = !card;
     $('empty').hidden = !!card;
     if (!card) {
       const all = cards();
-      if (!all.length) $('empty').textContent = "No words yet. Open the app link in Dora's message to unlock words, or add your own word below.";
+      if (!all.length) $('empty').textContent = "No words yet. Choose the video number above, or add your own word below.";
       else if (!L.newLeft(state, today()) && all.some(c => !state.cards[c.id])) $('empty').textContent = 'Done for today. You reached ' + L.NEW_PER_DAY + ' new cards, more tomorrow.';
       else $('empty').textContent = 'Done for today. Nothing is due right now.';
       return;
@@ -130,6 +130,8 @@
     event.target.value = '';
   }
 
+  // A home screen app has its own storage, so the link in Dora's message cannot unlock words there.
+  $('upto').addEventListener('change', e => { state.upto = Number(e.target.value); save(); start(); });
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('reveal').addEventListener('click', () => { open = true; show(); });
@@ -146,6 +148,7 @@
   save();
   fetch('words.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     data = d;
+    for (let n = 0; n <= d.videos.length; n++) $('upto').add(new Option(n ? String(n) : 'none', String(n)));
     showOwn();
     start();
   }).catch(() => { $('warning').textContent = 'Could not load the words. Please reload the page.'; });

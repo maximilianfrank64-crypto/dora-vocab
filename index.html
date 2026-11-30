@@ -30,8 +30,10 @@ body { margin: 0 auto; max-width: 480px; padding: max(20px, env(safe-area-inset-
 h1 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
 p { margin: 8px 0; }
 .soft { color: var(--soft); font-size: .875rem; }
+.unlock { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+select { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 44px; padding: 8px 12px; }
 button, input, .file { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 52px; padding: 10px 16px; }
-button, .file { cursor: pointer; font-weight: 600; touch-action: manipulation; user-select: none; transition: transform .16s ease-out, opacity .16s ease-out; }
+button, select, .file { cursor: pointer; font-weight: 600; touch-action: manipulation; user-select: none; transition: transform .16s ease-out, opacity .16s ease-out; }
 button:active, .file:active { transform: scale(.97); opacity: .85; transition-duration: .05s; }
 :focus-visible, .file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: 10px; margin: 12px 0; }
@@ -76,7 +78,7 @@ li span { min-width: 0; }
 <body>
   <h1>Dora Vocab</h1>
   <noscript><p>Please turn on JavaScript to study your cards.</p></noscript>
-  <p class="soft" id="unlocked"></p>
+  <label class="soft unlock">Words unlocked up to video <select id="upto"></select></label>
   <p id="warning" role="alert"></p>
 
   <div class="row tabs">
@@ -127,6 +129,6 @@ li span { min-width: 0; }
   </details>
 
   <script src="logic.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
