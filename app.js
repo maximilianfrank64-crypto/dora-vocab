@@ -13,7 +13,7 @@
     catch (e) { $('warning').textContent = 'Your browser does not allow saving. Progress is lost when you close this page.'; }
   }
   const today = () => L.dayString(new Date());
-  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : L.kanaCards(data);
+  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : L.kanaCards(data);
 
   // Every word that is in the app right now (unlocked videos plus own words).
   function showAll() {
@@ -43,6 +43,7 @@
     const card = pending[0];
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
     $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
+    $('tab-work').setAttribute('aria-pressed', String(deck === 'work'));
     $('upto').value = String(Math.min(state.upto, data.videos.length));
     $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible today' : '';
     $('card').hidden = !card;
@@ -153,6 +154,7 @@
   $('upto').addEventListener('change', e => { state.upto = Number(e.target.value); save(); start(); });
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
+  $('tab-work').addEventListener('click', () => { deck = 'work'; start(); });
   $('reveal').addEventListener('click', () => { open = true; show(); });
   $('say').addEventListener('click', say);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();

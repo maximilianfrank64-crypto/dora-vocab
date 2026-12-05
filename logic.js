@@ -60,6 +60,11 @@
     return data.hiragana.map(k => ({ id: 'h:' + k.jp, jp: k.jp, romaji: k.romaji, en: '', merk: k.merk }));
   }
 
+  // Snow, groomer and workplace words: always unlocked, separate from the videos.
+  function workCards(data) {
+    return (data.arbeit || []).map(w => ({ id: 'a:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk }));
+  }
+
   function newLeft(state, today) {
     return state.newDay === today ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
   }
@@ -82,7 +87,7 @@
     return state;
   }
 
-  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, newLeft, queue, answer };
+  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
