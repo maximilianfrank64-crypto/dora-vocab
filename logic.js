@@ -72,6 +72,16 @@
     return cards;
   }
 
+  // Phrases of the weekly speaking topics (casual everyday Japanese): whole sentences, topic by topic.
+  function phraseCards(data) {
+    const cards = [];
+    for (const t of data.phrasen || []) {
+      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema });
+      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en });
+    }
+    return cards;
+  }
+
   function newLeft(state, today) {
     return state.newDay === today ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
   }
@@ -94,7 +104,7 @@
     return state;
   }
 
-  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, newLeft, queue, answer };
+  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

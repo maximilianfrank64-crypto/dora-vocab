@@ -3,7 +3,7 @@
   const KEY = 'dora-vocab-v1';
   const L = window.Logic;
   const $ = id => document.getElementById(id);
-  let data = null, state = L.emptyState(), deck = 'vocab', pending = [], open = false;
+  let data = null, state = L.emptyState(), deck = 'phrases', pending = [], open = false;
 
   function load() {
     try { state = L.cleanState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { state = L.emptyState(); }
@@ -13,7 +13,7 @@
     catch (e) { $('warning').textContent = 'Your browser does not allow saving. Progress is lost when you close this page.'; }
   }
   const today = () => L.dayString(new Date());
-  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : L.kanaCards(data);
+  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
 
   // Every word that is in the app right now (unlocked videos plus own words).
   function showAll() {
@@ -45,6 +45,7 @@
     $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
     $('tab-work').setAttribute('aria-pressed', String(deck === 'work'));
     $('tab-anime').setAttribute('aria-pressed', String(deck === 'anime'));
+    $('tab-phrases').setAttribute('aria-pressed', String(deck === 'phrases'));
     $('upto').value = String(Math.min(state.upto, data.videos.length));
     $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible today' : '';
     $('card').hidden = !card;
@@ -157,6 +158,7 @@
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('tab-work').addEventListener('click', () => { deck = 'work'; start(); });
   $('tab-anime').addEventListener('click', () => { deck = 'anime'; start(); });
+  $('tab-phrases').addEventListener('click', () => { deck = 'phrases'; start(); });
   $('reveal').addEventListener('click', () => { open = true; show(); });
   $('say').addEventListener('click', say);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
