@@ -65,6 +65,13 @@
     return (data.arbeit || []).map(w => ({ id: 'a:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk }));
   }
 
+  // Doraemon episodes (Dora sends one every practice day): in episode order, always unlocked.
+  function animeCards(data) {
+    const cards = [];
+    for (const f of data.anime || []) for (const w of f.woerter) cards.push({ id: 'd:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en + ' (Doraemon ' + f.nr + ')', merk: w.merk });
+    return cards;
+  }
+
   function newLeft(state, today) {
     return state.newDay === today ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
   }
@@ -87,7 +94,7 @@
     return state;
   }
 
-  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, newLeft, queue, answer };
+  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
