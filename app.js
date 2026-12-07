@@ -68,30 +68,8 @@
     $('answers').hidden = !open;
   }
 
-  // iPhone: speech is muted by the silent switch. Playing a media element first (and the
-  // "playback" audio session where Safari has it) moves the page to the media channel.
-  let silent = null;
-  function silentWav() {
-    const n = 4000, b = new DataView(new ArrayBuffer(44 + n * 2));
-    const s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-    s(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true);
-    b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true);
-    b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, n * 2, true);
-    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-  }
-  function mediaChannel() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
-    try {
-      if (!silent) { silent = new Audio(silentWav()); silent.setAttribute('playsinline', ''); }
-      silent.currentTime = 0;
-      const p = silent.play();
-      if (p && p.catch) p.catch(() => {});
-    } catch (e) { /* speech still works with the switch off */ }
-  }
-
   // Reads the card aloud with the device's own Japanese voice (no service, no key).
   function say() {
-    mediaChannel();
     if (!('speechSynthesis' in window)) {
       $('warning').textContent = 'No audio in this browser. Open this page in Safari or Chrome.';
       return;
