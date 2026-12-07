@@ -69,14 +69,29 @@
   }
 
   // Reads the card aloud with the device's own Japanese voice (no service, no key).
+  // Recorded files (audio.json: text -> file) also play when the iPhone is on silent.
+  // Own words have no file, they use the device voice (silent switch must be off).
+  let audioMap = {}, player = null;
   function say() {
+    const card = pending[0];
+    if (!card) return;
+    const text = L.sayText(card), file = audioMap[text];
+    if (file) {
+      if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      player.src = 'audio/' + file + '.mp3';
+      const p = player.play();
+      if (p && p.catch) p.catch(() => sayDevice(text));
+      return;
+    }
+    sayDevice(text);
+  }
+  function sayDevice(text) {
     if (!('speechSynthesis' in window)) {
       $('warning').textContent = 'No audio in this browser. Open this page in Safari or Chrome.';
       return;
     }
-    const card = pending[0];
-    if (!card) return;
-    const u = new SpeechSynthesisUtterance(card.jp.replace(/[~～〜]/g, '').split('→')[0]);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
     u.rate = 0.85;
     const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('ja'));
@@ -172,6 +187,7 @@
   load();
   L.unlock(state, new URLSearchParams(location.search).get('upto'));
   save();
+  fetch('audio.json').then(r => r.ok ? r.json() : {}).then(m => { audioMap = m || {}; }).catch(() => {});
   fetch('words.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     data = d;
     for (let n = 0; n <= d.videos.length; n++) $('upto').add(new Option(n ? String(n) : 'none', String(n)));

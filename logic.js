@@ -104,7 +104,12 @@
     return state;
   }
 
-  const api = { DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
+  // Text that is read aloud for a card (also the key into audio.json).
+  function sayText(card) {
+    return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
+  }
+
+  const api = { sayText, DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
