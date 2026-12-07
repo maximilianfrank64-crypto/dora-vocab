@@ -201,7 +201,7 @@
   load();
   L.unlock(state, new URLSearchParams(location.search).get('upto'));
   save();
-  fetch('audio.json').then(r => r.ok ? r.json() : {}).then(m => { audioMap = m || {}; }).catch(() => {});
+  fetch('audio.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(m => { audioMap = m || {}; }).catch(() => {});
   fetch('words.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     data = d;
     for (let n = 0; n <= d.videos.length; n++) $('upto').add(new Option(n ? String(n) : 'none', String(n)));

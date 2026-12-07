@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11131b" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doraemon with subtitles</title>
+<style>
+:root {
+  --bg: #f3efe6; --card: #fffdf8; --text: #1d2233; --soft: #5c6072; --line: #ddd6c6;
+  --accent: #26417e; --on-accent: #fffdf8; --now: #fff1c9;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ja: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11131b; --card: #1a1e2a; --text: #eeeae0; --soft: #a4a7b8; --line: #2e3344; --accent: #9db4f5; --on-accent: #11131b; --now: #2c2a1c; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color-scheme: light dark; }
+body { margin: 0 auto; max-width: 720px; padding: max(12px, env(safe-area-inset-top)) 12px max(32px, env(safe-area-inset-bottom)); color: var(--text); font: 100%/1.5 var(--font); -webkit-tap-highlight-color: transparent; }
+a { color: var(--accent); }
+h1 { font-size: 1.25rem; margin: 4px 0 8px; }
+.soft { color: var(--soft); font-size: .875rem; }
+#player-box { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 8px; }
+.btn { flex: 1; display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 600; background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 44px; }
+#clock { flex: 1; text-align: center; align-self: center; font-variant-numeric: tabular-nums; font-size: 1.1rem; }
+#how { margin: 0; }
+#now { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; margin-top: 8px; min-height: 7.5em; text-align: center; }
+#now-jp { font: 500 1.6rem/1.35 var(--font-ja); }
+#now-romaji { color: var(--soft); }
+#now-en { font-weight: 600; font-size: 1.1rem; }
+#tip { min-height: 1.5em; font-size: .95rem; margin-top: 4px; }
+.row { display: flex; gap: 6px; margin-top: 8px; }
+.row button { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 44px; padding: 6px 8px; cursor: pointer; touch-action: manipulation; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+ol { list-style: none; padding: 0; margin: 8px 0 0; }
+#lines li { border-top: 1px solid var(--line); padding: 8px 6px; cursor: pointer; border-radius: 8px; }
+#lines li.now { background: var(--now); }
+#lines .jp { font: 500 1.2rem/1.4 var(--font-ja); }
+#lines .ro { color: var(--soft); font-size: .875rem; }
+#lines .t { color: var(--soft); font-size: .75rem; margin-right: 6px; }
+.hide-jp .jp, .hide-jp #now-jp, .hide-ro .ro, .hide-ro #now-romaji, .hide-en .en, .hide-en #now-en { visibility: hidden; }
+/* Same colours as the phrase cards: same colour = same word. */
+.w { text-decoration: underline 2px; text-underline-offset: .18em; cursor: pointer; }
+.w0 { color: #b3261e; } .w1 { color: #1f5fbf; } .w2 { color: #1d7a46; }
+.w3 { color: #a85200; } .w4 { color: #7b3fb0; } .w5 { color: #0f7480; }
+@media (prefers-color-scheme: dark) {
+  .w0 { color: #ff8f80; } .w1 { color: #8ab4ff; } .w2 { color: #6fd39a; }
+  .w3 { color: #ffb45c; } .w4 { color: #cfa6ff; } .w5 { color: #5fd3dc; }
+}
+mark.vocab { background: none; color: inherit; border-bottom: 3px double currentColor; }
+details { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+#words li { margin: 4px 0; }
+#episodes li { margin: 8px 0; }
+#warning { color: #a23b22; }
+</style>
+</head>
+<body>
+  <p class="soft"><a href="./">← Back to Dora Vocab</a></p>
+  <h1 id="title">Doraemon with subtitles</h1>
+  <p id="warning" role="alert"></p>
+
+  <div id="choose" hidden>
+    <p>Choose an episode:</p>
+    <ol id="episodes"></ol>
+  </div>
+
+  <div id="watch" hidden>
+    <div id="player-box">
+      <p class="soft" id="how">The video only plays on YouTube itself. Open it in the YouTube app or on a TV, press play there and tap <b>Start</b> here at the same moment. Tap any line to hear it.</p>
+      <div class="row">
+        <a class="btn" id="yt" href="#" target="_blank" rel="noopener">Open on YouTube</a>
+        <button type="button" id="clock-btn">&#9654; Start</button>
+      </div>
+      <div class="row">
+        <button type="button" id="minus">&minus;2 s</button>
+        <span id="clock" class="soft">0:00</span>
+        <button type="button" id="plus">+2 s</button>
+      </div>
+      <div id="now">
+        <div id="now-jp" lang="ja"></div>
+        <div id="now-romaji"></div>
+        <div id="now-en"></div>
+        <div id="tip" class="soft">Tap a coloured word to see what it means.</div>
+      </div>
+      <div class="row">
+        <button type="button" id="prev">◀ Back</button>
+        <button type="button" id="again">↻ Again</button>
+        <button type="button" id="next">Next ▶</button>
+      </div>
+      <div class="row">
+        <button type="button" id="show-jp" aria-pressed="true">日本語</button>
+        <button type="button" id="show-ro" aria-pressed="true">Romaji</button>
+        <button type="button" id="show-en" aria-pressed="true">English</button>
+      </div>
+    </div>
+    <p class="soft">Subtitles made from YouTube's automatic transcript and corrected by hand. Times are close, not exact: use &minus;2 s / +2 s, or tap the line you hear. Words with a double line are in your Doraemon deck.</p>
+    <details>
+      <summary>Words of this episode</summary>
+      <ul id="words"></ul>
+    </details>
+    <ol id="lines"></ol>
+  </div>
+
+  <script src="logic.js?v=5"></script>
+  <script src="watch.js?v=2"></script>
+</body>
+</html>

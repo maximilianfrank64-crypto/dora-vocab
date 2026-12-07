@@ -81,6 +81,8 @@ li span { min-width: 0; }
 .file { display: block; text-align: center; position: relative; }
 .file input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
 #warning { color: var(--again); }
+#watch-link { text-align: center; margin: 0 0 12px; }
+#watch-link a { color: var(--accent); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
   button:active, .file:active { transform: none; }
@@ -100,6 +102,7 @@ li span { min-width: 0; }
     <button type="button" id="tab-work" aria-pressed="false">Snow &amp; work</button>
     <button type="button" id="tab-anime" aria-pressed="false">Doraemon</button>
   </div>
+  <p id="watch-link"><a href="watch.html">&#9654; Watch Doraemon with subtitles</a></p>
 
   <p class="soft" id="count"></p>
   <div class="card" id="card" hidden>
@@ -148,7 +151,7 @@ li span { min-width: 0; }
     <p class="soft" id="backup-info" role="status"></p>
   </details>
 
-  <script src="logic.js?v=4"></script>
-  <script src="app.js?v=6"></script>
+  <script src="logic.js?v=5"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
