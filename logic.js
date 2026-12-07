@@ -76,8 +76,8 @@
   function phraseCards(data) {
     const cards = [];
     for (const t of data.phrasen || []) {
-      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema });
-      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en });
+      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [] });
+      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [] });
     }
     return cards;
   }
@@ -104,12 +104,47 @@
     return state;
   }
 
+  // Colour pieces for a phrase card: the same word gets the same colour in Japanese, romaji
+  // and English. teile = [[jp, romaji, en], ...], en may name several places with "|".
+  // Returns { jp, romaji, en } as lists of { text, color } (color -1 = plain) and the parts not found.
+  function colorize(card) {
+    const fields = ['jp', 'romaji', 'en'], marks = {}, missing = [];
+    for (const f of fields) marks[f] = new Array(card[f].length).fill(-1);
+    const find = (f, part) => {
+      const text = card[f], low = text.toLowerCase(), p = part.toLowerCase(), word = f !== 'jp';
+      for (let i = low.indexOf(p); i >= 0; i = low.indexOf(p, i + 1)) {
+        if (word && (/[a-z0-9]/i.test(text[i - 1] || '') || /[a-z0-9]/i.test(text[i + p.length] || ''))) continue;
+        if (marks[f].slice(i, i + p.length).every(m => m === -1)) return i;
+      }
+      return -1;
+    };
+    (card.teile || []).forEach((t, n) => {
+      fields.forEach((f, k) => {
+        for (const part of (f === 'en' ? t[k].split('|') : [t[k]])) {
+          const i = find(f, part);
+          if (i < 0) { missing.push(f + ': ' + part); continue; }
+          marks[f].fill(n, i, i + part.length);
+        }
+      });
+    });
+    const out = { missing };
+    for (const f of fields) {
+      out[f] = [];
+      for (let i = 0; i < card[f].length; i++) {
+        const last = out[f][out[f].length - 1];
+        if (last && last.color === marks[f][i]) last.text += card[f][i];
+        else out[f].push({ text: card[f][i], color: marks[f][i] });
+      }
+    }
+    return out;
+  }
+
   // Text that is read aloud for a card (also the key into audio.json).
   function sayText(card) {
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { sayText, DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

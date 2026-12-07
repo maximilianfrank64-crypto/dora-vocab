@@ -40,6 +40,19 @@
     show();
   }
 
+  // Phrases: same word, same colour in Japanese, romaji and English (spans, text via textContent).
+  function paint(el, parts, text) {
+    el.textContent = '';
+    if (!parts) { el.textContent = text; return; }
+    for (const p of parts) {
+      if (p.color < 0) { el.append(p.text); continue; }
+      const s = document.createElement('span');
+      s.className = 'w w' + (p.color % 6);
+      s.textContent = p.text;
+      el.append(s);
+    }
+  }
+
   function show() {
     const card = pending[0];
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
@@ -58,9 +71,10 @@
       else $('empty').textContent = 'Done for today. Nothing is due right now.';
       return;
     }
-    $('front').textContent = card.jp;
-    $('romaji').textContent = card.romaji;
-    $('english').textContent = card.en;
+    const colors = card.teile && card.teile.length ? L.colorize(card) : null;
+    paint($('front'), colors && colors.jp, card.jp);
+    paint($('romaji'), colors && colors.romaji, card.romaji);
+    paint($('english'), colors && colors.en, card.en);
     $('hook').textContent = card.merk ? 'Memory hook: ' + card.merk : '';
     $('romaji').hidden = deck === 'kana' && !open; // vocabulary: reading helps; kana deck: reading is the answer
     $('back').hidden = !open;

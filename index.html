@@ -51,6 +51,15 @@ button:active, .file:active { transform: scale(.97); opacity: .85; transition-du
 #romaji { font-size: 1.125rem; color: var(--soft); }
 #english { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
 #hook { color: var(--soft); }
+/* Word colours for phrases: same colour = same word in Japanese, romaji and English. */
+.w { text-decoration: underline 2px; text-underline-offset: .18em; }
+#romaji .w { font-weight: 600; }
+.w0 { color: #b3261e; } .w1 { color: #1f5fbf; } .w2 { color: #1d7a46; }
+.w3 { color: #a85200; } .w4 { color: #7b3fb0; } .w5 { color: #0f7480; }
+@media (prefers-color-scheme: dark) {
+  .w0 { color: #ff8f80; } .w1 { color: #8ab4ff; } .w2 { color: #6fd39a; }
+  .w3 { color: #ffb45c; } .w4 { color: #cfa6ff; } .w5 { color: #5fd3dc; }
+}
 #english:empty, #hook:empty { display: none; }
 #say { width: 100%; margin-bottom: 10px; }
 #reveal { width: 100%; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
