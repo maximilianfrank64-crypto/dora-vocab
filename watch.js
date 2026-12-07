@@ -13,7 +13,9 @@
 
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   // Episode word stems, so 厳しい also marks 厳しく (dictionary form minus the last kana).
-  const stems = () => ep.woerter.map(w => ({ w, stem: /[ぁ-ん]$/.test(w.jp) && w.jp.length > 1 ? w.jp.slice(0, -1) : w.jp }));
+  // Particles が/を are dropped on both sides, so お腹が空いた also marks お腹空いた.
+  const noParticles = s => s.replace(/[がを]/g, '');
+  const stems = () => ep.woerter.map(w => { const j = noParticles(w.jp); return { w, stem: /[ぁ-ん]$/.test(j) && j.length > 1 ? j.slice(0, -1) : j }; });
 
   // Puts coloured words into el. Tapping a word shows its meaning in the tip line.
   function paint(el, parts, line, field) {
@@ -28,7 +30,7 @@
         const t = line.teile[p.color];
         node.addEventListener('click', e => { e.stopPropagation(); $('tip').textContent = t[0] + ' (' + t[1] + ') = ' + t[2].split('|').join(' … '); });
       }
-      if (field === 'jp' && stems().some(s => p.text.includes(s.stem))) {
+      if (field === 'jp' && stems().some(s => noParticles(p.text).includes(s.stem))) {
         const m = document.createElement('mark');
         m.className = 'vocab';
         m.append(node);
