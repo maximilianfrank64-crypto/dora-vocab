@@ -15,10 +15,11 @@
   const today = () => L.dayString(new Date());
   const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
 
-  // Every word that is in the app right now (unlocked videos plus own words).
+  // Every card of the chosen deck (vocabulary: unlocked videos plus own words).
+  const DECK_NAMES = { phrases: 'All phrases', vocab: 'All words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
   function showAll() {
-    const words = L.vocabCards(data, state);
-    $('all-title').textContent = 'All words (' + words.length + ')';
+    const words = cards();
+    $('all-title').textContent = DECK_NAMES[deck] + ' (' + words.length + ')';
     $('all-list').textContent = '';
     for (const w of words) {
       const li = document.createElement('li');
@@ -26,7 +27,7 @@
       jp.lang = 'ja';
       jp.textContent = w.jp;
       const info = document.createElement('small');
-      info.textContent = w.en + (state.cards[w.id] ? '' : ' (new)');
+      info.textContent = (w.en || w.merk) + (/^Answer:/.test(w.merk || '') ? ' / ' + w.merk : '') + (state.cards[w.id] ? '' : ' (new)');
       li.append(jp, w.romaji, info);
       $('all-list').append(li);
     }
