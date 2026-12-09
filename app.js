@@ -154,7 +154,7 @@
   function reply(good) {
     const card = pending.shift();
     if (!card) return;
-    L.answer(state, card.id, good, today());
+    L.answer(state, card.id, good, today(), card.gruppe);
     if (!good) pending.push(card); // comes again in this round
     save();
     showAll();

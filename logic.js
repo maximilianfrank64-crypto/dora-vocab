@@ -13,7 +13,7 @@
     return dayString(new Date(y, m - 1, d + n));
   }
 
-  function emptyState() { return { upto: 0, cards: {}, own: [], newDay: '', newCount: 0 }; }
+  function emptyState() { return { upto: 0, cards: {}, own: [], newDay: '', newCount: 0, newGroups: [] }; }
 
   // Accepts anything (old storage, imported file) and returns a clean state.
   function cleanState(raw) {
@@ -34,6 +34,7 @@
     }
     s.newDay = String(raw.newDay || '');
     s.newCount = Math.max(0, Math.floor(Number(raw.newCount)) || 0);
+    if (Array.isArray(raw.newGroups)) s.newGroups = raw.newGroups.filter(g => typeof g === 'string');
     return s;
   }
 
@@ -77,8 +78,8 @@
   function phraseCards(data) {
     const cards = [];
     for (const t of data.phrasen || []) {
-      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [], zufall: x.zufall });
-      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [] });
+      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [], zufall: x.zufall, gruppe: x.gruppe });
+      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [], gruppe: x.gruppe });
     }
     return cards;
   }
@@ -154,15 +155,25 @@
   // Due reviews first, then new cards up to what is left of today's limit.
   function queue(cards, state, today) {
     const due = cards.filter(c => state.cards[c.id] && state.cards[c.id].due <= today);
-    const fresh = cards.filter(c => !state.cards[c.id]).slice(0, newLeft(state, today));
+    // Cards of different groups (small numbers 1-99, big numbers 100+) never come new in the same block.
+    const groups = new Set(inBlock(state, today) ? state.newGroups : []);
+    const fresh = [], left = newLeft(state, today);
+    for (const c of cards) {
+      if (fresh.length >= left) break;
+      if (state.cards[c.id]) continue;
+      if (c.gruppe && [...groups].some(g => g !== c.gruppe)) continue;
+      if (c.gruppe) groups.add(c.gruppe);
+      fresh.push(c);
+    }
     return due.concat(fresh);
   }
 
-  function answer(state, id, good, today) {
+  function answer(state, id, good, today, gruppe) {
     const old = state.cards[id];
     if (!old) {
-      if (!inBlock(state, today)) { state.newDay = today; state.newCount = 0; }
+      if (!inBlock(state, today)) { state.newDay = today; state.newCount = 0; state.newGroups = []; }
       state.newCount += 1;
+      if (gruppe && !state.newGroups.includes(gruppe)) state.newGroups.push(gruppe);
     }
     const box = good ? Math.min(DAYS.length - 1, (old ? old.box : 0) + 1) : 0;
     state.cards[id] = { box, due: addDays(today, DAYS[box]) };
