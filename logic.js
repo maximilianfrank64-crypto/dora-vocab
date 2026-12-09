@@ -45,6 +45,17 @@
     return state;
   }
 
+  // Colours for a word card without its own colour data: the whole word in one colour,
+  // and for 'okiru → okinai' the second form in a second colour. Notes in brackets stay plain.
+  function autoTeile(w) {
+    const core = t => (t || '').split(' (')[0].split('. ')[0].trim();
+    const r = String(w.romaji || '').split('→'), e = String(w.en || '').split('→');
+    const t = [[w.jp, r[0].trim(), core(e[0])]];
+    if (r[1]) t.push(['', r[1].trim(), core(e[1])]);
+    return t;
+  }
+  const teileOf = w => (w.teile && w.teile.length ? w.teile : autoTeile(w));
+
   function vocabCards(data, state) {
     const cards = [], seen = new Set();
     for (const v of data.videos) {
@@ -53,24 +64,24 @@
         const id = 'v:' + w.jp + '|' + w.romaji;
         if (seen.has(id)) continue;
         seen.add(id);
-        cards.push({ id, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk });
+        cards.push({ id, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk, teile: teileOf(w) });
       }
     }
-    return cards.concat(state.own);
+    return cards.concat(state.own.map(w => Object.assign({}, w, { teile: autoTeile(w) })));
   }
   function kanaCards(data) {
-    return data.hiragana.map(k => ({ id: 'h:' + k.jp, jp: k.jp, romaji: k.romaji, en: '', merk: k.merk }));
+    return data.hiragana.map(k => ({ id: 'h:' + k.jp, jp: k.jp, romaji: k.romaji, en: '', merk: k.merk, teile: [[k.jp, k.romaji, '']] }));
   }
 
   // Snow, groomer and workplace words: always unlocked, separate from the videos.
   function workCards(data) {
-    return (data.arbeit || []).map(w => ({ id: 'a:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk }));
+    return (data.arbeit || []).map(w => ({ id: 'a:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en, merk: w.merk, teile: teileOf(w) }));
   }
 
   // Doraemon episodes (Dora sends one every practice day): in episode order, always unlocked.
   function animeCards(data) {
     const cards = [];
-    for (const f of data.anime || []) for (const w of f.woerter) cards.push({ id: 'd:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en + ' (Doraemon ' + f.nr + ')', merk: w.merk });
+    for (const f of data.anime || []) for (const w of f.woerter) cards.push({ id: 'd:' + w.jp + '|' + w.romaji, jp: w.jp, romaji: w.romaji, en: w.en + ' (Doraemon ' + f.nr + ')', merk: w.merk, teile: teileOf(w) });
     return cards;
   }
 
@@ -196,7 +207,8 @@
     };
     (card.teile || []).forEach((t, n) => {
       fields.forEach((f, k) => {
-        for (const part of (f === 'en' ? t[k].split('|') : [t[k]])) {
+        for (const part of (f === 'en' ? String(t[k] || '').split('|') : [String(t[k] || '')])) {
+          if (!part) continue;
           const i = find(f, part);
           if (i < 0) { missing.push(f + ': ' + part); continue; }
           marks[f].fill(n, i, i + part.length);
