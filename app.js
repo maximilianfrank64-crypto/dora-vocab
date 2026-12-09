@@ -64,8 +64,16 @@
     const start = (state.newDay && L.newLeft(state, t) < L.NEW_PER_DAY) ? state.newDay : t;
     return nice(L.addDays(start, L.NEW_EVERY_DAYS - 1));
   }
+  // Number cards get new random numbers each time they come up (kept while the card is open).
+  let shown = null;
+  function current() {
+    const c = pending[0];
+    if (!c) return null;
+    if (!shown || shown.base !== c) shown = { base: c, card: L.randomize(c) };
+    return shown.card;
+  }
   function show() {
-    const card = pending[0];
+    const card = current();
     $('tab-all').setAttribute('aria-pressed', String(deck === 'all'));
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
     $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
@@ -99,18 +107,35 @@
   // Own words have no file, they use the device voice (silent switch must be off).
   let audioMap = {}, player = null;
   function say() {
-    const card = pending[0];
+    const card = current();
     if (!card) return;
+    if (card.sprich) return sayList(card.sprich.map(t => audioMap[t]), card.jp);
     const text = L.sayText(card), file = audioMap[text];
     if (file) {
       if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
       if ('speechSynthesis' in window) speechSynthesis.cancel();
+      player.onended = null;
       player.src = 'audio/' + file + '.mp3';
       const p = player.play();
       if (p && p.catch) p.catch(() => sayDevice(text));
       return;
     }
     sayDevice(text);
+  }
+  // Plays several sound files one after another (random number cards).
+  function sayList(files, text) {
+    if (files.some(f => !f)) return sayDevice(text);
+    if (!player) { player = new Audio(); player.setAttribute('playsinline', ''); }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    let i = 0;
+    const next = () => {
+      if (i >= files.length) { player.onended = null; return; }
+      player.src = 'audio/' + files[i++] + '.mp3';
+      const p = player.play();
+      if (p && p.catch) p.catch(() => { player.onended = null; sayDevice(text); });
+    };
+    player.onended = () => setTimeout(next, 250);
+    next();
   }
   function sayDevice(text) {
     if (!('speechSynthesis' in window)) {

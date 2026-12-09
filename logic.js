@@ -77,7 +77,7 @@
   function phraseCards(data) {
     const cards = [];
     for (const t of data.phrasen || []) {
-      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [] });
+      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [], zufall: x.zufall });
       for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [] });
     }
     return cards;
@@ -87,6 +87,43 @@
   function inBlock(state, today) {
     return !!state.newDay && state.newDay <= today && today < addDays(state.newDay, NEW_EVERY_DAYS);
   }
+  // Numbers 1-9999 in kanji, romaji and kana (kana = what the voice reads), with the sound changes.
+  const D_JP = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const D_RO = ['', 'ichi', 'ni', 'san', 'yon', 'go', 'roku', 'nana', 'hachi', 'kyuu'];
+  const D_KA = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+  const HUNDRED = { 1: ['hyaku', 'ひゃく'], 3: ['sanbyaku', 'さんびゃく'], 6: ['roppyaku', 'ろっぴゃく'], 8: ['happyaku', 'はっぴゃく'] };
+  const THOUSAND = { 1: ['sen', 'せん'], 3: ['sanzen', 'さんぜん'], 8: ['hassen', 'はっせん'] };
+  function number(n) {
+    const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, o = n % 10;
+    let jp = '', ro = '', ka = '';
+    if (th) { jp += (th > 1 ? D_JP[th] : '') + '千'; const x = THOUSAND[th] || [D_RO[th] + 'sen', D_KA[th] + 'せん']; ro += x[0]; ka += x[1]; }
+    if (h) { jp += (h > 1 ? D_JP[h] : '') + '百'; const x = HUNDRED[h] || [D_RO[h] + 'hyaku', D_KA[h] + 'ひゃく']; ro += x[0]; ka += x[1]; }
+    if (t) { jp += (t > 1 ? D_JP[t] : '') + '十'; ro += (t > 1 ? D_RO[t] : '') + 'juu'; ka += (t > 1 ? D_KA[t] : '') + 'じゅう'; }
+    if (o) { jp += D_JP[o]; ro += D_RO[o]; ka += D_KA[o]; }
+    return { jp, romaji: ro, kana: ka, en: String(n) };
+  }
+  // All numbers a number card can show (for the sound files).
+  function zufallNumbers(z) {
+    const out = [];
+    for (let n = z.von; n <= z.bis; n += z.schritt) out.push(number(n));
+    return out;
+  }
+  // A number card with fresh random numbers each time (different numbers, random order).
+  function randomize(card, rnd) {
+    const z = card.zufall;
+    if (!z) return card;
+    const pool = zufallNumbers(z), pick = [];
+    rnd = rnd || Math.random;
+    while (pick.length < Math.min(z.anzahl, pool.length)) pick.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return Object.assign({}, card, {
+      jp: pick.map(x => x.jp).join('、'),
+      romaji: pick.map(x => x.romaji).join(', '),
+      en: pick.map(x => x.en).join(', ') + (z.hinweis || ''),
+      teile: pick.map(x => [x.jp, x.romaji, x.en]),
+      sprich: pick.map(x => x.jp),
+    });
+  }
+
   // Every category in one deck, mixed in turns (phrase, word, snow & work, Doraemon, kana, ...).
   // A word that is in two categories comes only once. Card ids stay the same, so progress is kept.
   function allCards(data, state) {
@@ -172,7 +209,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, newLeft, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
