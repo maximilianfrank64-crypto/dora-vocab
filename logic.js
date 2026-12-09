@@ -1,7 +1,8 @@
 // Pure learning logic (browser and node). Leitner boxes, daily limit for new cards.
 (function (root) {
   const DAYS = [0, 1, 3, 7, 14, 30];
-  const NEW_PER_DAY = 15;
+  const NEW_PER_DAY = 15;     // new cards per block
+  const NEW_EVERY_DAYS = 2;   // a block lasts 2 days: new cards only every second day
 
   function dayString(date) {
     const p = n => String(n).padStart(2, '0');
@@ -82,8 +83,16 @@
     return cards;
   }
 
+  // newDay = first day of the current block. A new block starts NEW_EVERY_DAYS days later.
+  function inBlock(state, today) {
+    return !!state.newDay && state.newDay <= today && today < addDays(state.newDay, NEW_EVERY_DAYS);
+  }
   function newLeft(state, today) {
-    return state.newDay === today ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
+    return inBlock(state, today) ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
+  }
+  // Day on which new cards come again (only meaningful when newLeft is 0).
+  function nextNewDay(state) {
+    return state.newDay ? addDays(state.newDay, NEW_EVERY_DAYS) : '';
   }
 
   // Due reviews first, then new cards up to what is left of today's limit.
@@ -96,7 +105,7 @@
   function answer(state, id, good, today) {
     const old = state.cards[id];
     if (!old) {
-      if (state.newDay !== today) { state.newDay = today; state.newCount = 0; }
+      if (!inBlock(state, today)) { state.newDay = today; state.newCount = 0; }
       state.newCount += 1;
     }
     const box = good ? Math.min(DAYS.length - 1, (old ? old.box : 0) + 1) : 0;
@@ -144,7 +153,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_PER_DAY, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

@@ -53,6 +53,17 @@
     }
   }
 
+  // Last day of the current 2-day block for new cards, as weekday text.
+  function nice(day) {
+    if (!day) return '';
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+  function blockEnd() {
+    const t = today();
+    const start = (state.newDay && L.newLeft(state, t) < L.NEW_PER_DAY) ? state.newDay : t;
+    return nice(L.addDays(start, L.NEW_EVERY_DAYS - 1));
+  }
   function show() {
     const card = pending[0];
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
@@ -61,13 +72,13 @@
     $('tab-anime').setAttribute('aria-pressed', String(deck === 'anime'));
     $('tab-phrases').setAttribute('aria-pressed', String(deck === 'phrases'));
     $('upto').value = String(Math.min(state.upto, data.videos.length));
-    $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible today' : '';
+    $('count').textContent = pending.length ? pending.length + ' cards left, ' + L.newLeft(state, today()) + ' new cards possible until ' + blockEnd() : '';
     $('card').hidden = !card;
     $('empty').hidden = !!card;
     if (!card) {
       const all = cards();
       if (!all.length) $('empty').textContent = "No words yet. Choose the video number above, or add your own word below.";
-      else if (!L.newLeft(state, today()) && all.some(c => !state.cards[c.id])) $('empty').textContent = 'Done for today. You reached ' + L.NEW_PER_DAY + ' new cards, more tomorrow.';
+      else if (!L.newLeft(state, today()) && all.some(c => !state.cards[c.id])) $('empty').textContent = 'Done for today. You have your ' + L.NEW_PER_DAY + ' new cards, the next ones come on ' + nice(L.nextNewDay(state)) + '. Until then only reviews, so the words can sink in.';
       else $('empty').textContent = 'Done for today. Nothing is due right now.';
       return;
     }
