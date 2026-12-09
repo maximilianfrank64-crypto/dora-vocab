@@ -3,7 +3,7 @@
   const KEY = 'dora-vocab-v1';
   const L = window.Logic;
   const $ = id => document.getElementById(id);
-  let data = null, state = L.emptyState(), deck = 'phrases', pending = [], open = false;
+  let data = null, state = L.emptyState(), deck = 'all', pending = [], open = false;
 
   function load() {
     try { state = L.cleanState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { state = L.emptyState(); }
@@ -13,10 +13,10 @@
     catch (e) { $('warning').textContent = 'Your browser does not allow saving. Progress is lost when you close this page.'; }
   }
   const today = () => L.dayString(new Date());
-  const cards = () => deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
+  const cards = () => deck === 'all' ? L.allCards(data, state) : deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
 
   // Every card of the chosen deck (vocabulary: unlocked videos plus own words).
-  const DECK_NAMES = { phrases: 'All phrases', vocab: 'All words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
+  const DECK_NAMES = { all: 'All cards', phrases: 'All phrases', vocab: 'All words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
   function showAll() {
     const words = cards();
     $('all-title').textContent = DECK_NAMES[deck] + ' (' + words.length + ')';
@@ -66,6 +66,7 @@
   }
   function show() {
     const card = pending[0];
+    $('tab-all').setAttribute('aria-pressed', String(deck === 'all'));
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
     $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
     $('tab-work').setAttribute('aria-pressed', String(deck === 'work'));
@@ -87,7 +88,7 @@
     paint($('romaji'), colors && colors.romaji, card.romaji);
     paint($('english'), colors && colors.en, card.en);
     $('hook').textContent = card.merk ? 'Memory hook: ' + card.merk : '';
-    $('romaji').hidden = deck === 'kana' && !open; // vocabulary: reading helps; kana deck: reading is the answer
+    $('romaji').hidden = card.id.startsWith('h:') && !open; // vocabulary: reading helps; kana deck: reading is the answer
     $('back').hidden = !open;
     $('reveal').hidden = open;
     $('answers').hidden = !open;
@@ -195,6 +196,7 @@
 
   // A home screen app has its own storage, so the link in Dora's message cannot unlock words there.
   $('upto').addEventListener('change', e => { state.upto = Number(e.target.value); save(); start(); });
+  $('tab-all').addEventListener('click', () => { deck = 'all'; start(); });
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
   $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('tab-work').addEventListener('click', () => { deck = 'work'; start(); });

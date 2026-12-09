@@ -87,6 +87,25 @@
   function inBlock(state, today) {
     return !!state.newDay && state.newDay <= today && today < addDays(state.newDay, NEW_EVERY_DAYS);
   }
+  // Every category in one deck, mixed in turns (phrase, word, snow & work, Doraemon, kana, ...).
+  // A word that is in two categories comes only once. Card ids stay the same, so progress is kept.
+  function allCards(data, state) {
+    const lists = [phraseCards(data), vocabCards(data, state), workCards(data), animeCards(data), kanaCards(data)];
+    const out = [], seen = new Set();
+    const longest = Math.max(...lists.map(l => l.length));
+    for (let i = 0; i < longest; i++) {
+      for (const l of lists) {
+        const c = l[i];
+        if (!c) continue;
+        const key = c.jp + '|' + c.romaji;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(c);
+      }
+    }
+    return out;
+  }
+
   function newLeft(state, today) {
     return inBlock(state, today) ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
   }
@@ -153,7 +172,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, newLeft, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, newLeft, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
