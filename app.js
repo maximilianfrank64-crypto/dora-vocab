@@ -101,6 +101,16 @@
   // Recorded files (audio.json: text -> file) also play when the iPhone is on silent.
   // Own words have no file, they use the device voice (silent switch must be off).
   let audioMap = {}, player = null;
+  // Speaking speed, remembered on this device (the Doraemon page uses it too).
+  let speed = 100;
+  try { speed = L.cleanSpeed(localStorage.getItem('dora-speed')); } catch (e) { /* keep 100 */ }
+  function showSpeed() { $('speed').value = String(speed); $('speed-value').textContent = speed + ' %'; }
+  $('speed').addEventListener('input', e => { speed = L.cleanSpeed(e.target.value); showSpeed(); });
+  $('speed').addEventListener('change', () => {
+    try { localStorage.setItem('dora-speed', String(speed)); } catch (e) { /* only for now */ }
+    say();
+  });
+  showSpeed();
   function say() {
     const card = current();
     if (!card) return;
@@ -111,6 +121,7 @@
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       player.onended = null;
       player.src = 'audio/' + file + '.mp3';
+      L.setSpeed(player, speed);
       const p = player.play();
       if (p && p.catch) p.catch(() => sayDevice(text));
       return;
@@ -126,6 +137,7 @@
     const next = () => {
       if (i >= files.length) { player.onended = null; return; }
       player.src = 'audio/' + files[i++] + '.mp3';
+      L.setSpeed(player, speed);
       const p = player.play();
       if (p && p.catch) p.catch(() => { player.onended = null; sayDevice(text); });
     };
@@ -139,7 +151,7 @@
     }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
-    u.rate = 0.85;
+    u.rate = 0.85 * speed / 100;
     const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('ja'));
     if (voice) u.voice = voice;
     speechSynthesis.cancel();

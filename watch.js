@@ -77,6 +77,9 @@
     if (!file) return;
     if (!audio) { audio = new Audio(); audio.setAttribute('playsinline', ''); }
     audio.src = 'audio/' + file + '.mp3';
+    let speed = 100;
+    try { speed = localStorage.getItem('dora-speed'); } catch (e) { /* keep 100 */ }
+    L.setSpeed(audio, speed);
     const p = audio.play();
     if (p && p.catch) p.catch(() => {});
   }

@@ -30,6 +30,9 @@ body { margin: 0 auto; max-width: 480px; padding: max(20px, env(safe-area-inset-
 h1 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
 p { margin: 8px 0; }
 .soft { color: var(--soft); font-size: .875rem; }
+.speed { display: flex; align-items: center; gap: 12px; margin: 4px 4px 8px; }
+.speed input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+#speed-value { min-width: 3.2em; text-align: right; }
 .unlock { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 select { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 44px; padding: 8px 12px; }
 button, input, .file { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 52px; padding: 10px 16px; }
@@ -121,6 +124,7 @@ li span { min-width: 0; }
     </div>
     </div>
     <button type="button" id="say">Listen</button>
+    <label class="soft speed">Speed <input type="range" id="speed" min="50" max="120" step="10" value="100"><span id="speed-value">100 %</span></label>
     <button type="button" id="reveal">Show answer</button>
     <div class="row" id="answers" hidden>
       <button type="button" id="again">Again</button>
@@ -156,7 +160,7 @@ li span { min-width: 0; }
     <p class="soft" id="backup-info" role="status"></p>
   </details>
 
-  <script src="logic.js?v=12"></script>
-  <script src="app.js?v=15"></script>
+  <script src="logic.js?v=13"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

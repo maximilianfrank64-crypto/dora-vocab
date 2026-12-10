@@ -202,6 +202,17 @@
     return state;
   }
 
+  // Speaking speed in percent (slider): 50 to 120, anything odd = 100.
+  function cleanSpeed(v) {
+    const n = Math.round(Number(v));
+    return n >= 50 && n <= 120 ? n : 100;
+  }
+  // Same pitch, other speed. defaultPlaybackRate survives loading the next file.
+  function setSpeed(audio, percent) {
+    audio.preservesPitch = audio.webkitPreservesPitch = true;
+    audio.defaultPlaybackRate = audio.playbackRate = cleanSpeed(percent) / 100;
+  }
+
   // Colour pieces for a phrase card: the same word gets the same colour in Japanese, romaji
   // and English. teile = [[jp, romaji, en], ...], en may name several places with "|".
   // Returns { jp, romaji, en } as lists of { text, color } (color -1 = plain) and the parts not found.
@@ -243,7 +254,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_STEP, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newAvailable, wantMore, visible, queue, answer };
+  const api = { cleanSpeed, setSpeed, colorize, sayText, DAYS, NEW_STEP, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newAvailable, wantMore, visible, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
