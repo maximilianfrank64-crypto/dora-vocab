@@ -89,8 +89,8 @@
   function phraseCards(data) {
     const cards = [];
     for (const t of data.phrasen || []) {
-      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [], zufall: x.zufall, gruppe: x.gruppe });
-      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [], gruppe: x.gruppe });
+      for (const x of t.saetze) cards.push({ id: 'p:' + x.jp, jp: x.jp, romaji: x.romaji, en: x.en, merk: 'Topic ' + t.nr + ': ' + t.thema, teile: x.teile || [], zufall: x.zufall, gruppe: x.gruppe, ab: x.ab });
+      for (const x of t.fragen) cards.push({ id: 'q:' + x.q_jp, jp: x.q_jp, romaji: x.q_romaji, en: x.q_en, merk: 'Answer: ' + x.a_jp + ' (' + x.a_romaji + ') = ' + x.a_en, teile: x.teile || [], gruppe: x.gruppe, ab: x.ab });
     }
     return cards;
   }
@@ -164,7 +164,11 @@
   }
 
   // Due reviews first, then new cards up to what is left of today's limit.
+  // Cards with a start date (ab) stay hidden until that day. Their progress is kept.
+  function visible(cards, today) { return cards.filter(c => !c.ab || c.ab <= today); }
+
   function queue(cards, state, today) {
+    cards = visible(cards, today);
     const due = cards.filter(c => state.cards[c.id] && state.cards[c.id].due <= today);
     // Cards of different groups (small numbers 1-99, big numbers 100+) never come new in the same block.
     const groups = new Set(inBlock(state, today) ? state.newGroups : []);
@@ -232,7 +236,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newLeft, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newLeft, visible, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

@@ -13,7 +13,8 @@
     catch (e) { $('warning').textContent = 'Your browser does not allow saving. Progress is lost when you close this page.'; }
   }
   const today = () => L.dayString(new Date());
-  const cards = () => deck === 'all' ? L.allCards(data, state) : deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
+  const cards = () => L.visible(deckCards(), today());
+  const deckCards = () => deck === 'all' ? L.allCards(data, state) : deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
 
   // Every card of the chosen deck (vocabulary: unlocked videos plus own words).
   const DECK_NAMES = { all: 'All cards', phrases: 'All phrases', vocab: 'All words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
