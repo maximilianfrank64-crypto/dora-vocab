@@ -1,8 +1,8 @@
-// Pure learning logic (browser and node). Leitner boxes, daily limit for new cards.
+// Pure learning logic (browser and node). Leitner boxes, new cards only on request.
 (function (root) {
   const DAYS = [0, 1, 3, 7, 14, 30];
-  const NEW_PER_DAY = 15;     // new cards per block
-  const NEW_EVERY_DAYS = 2;   // a block lasts 2 days: new cards only every second day
+  const NEW_STEP = 5;         // new cards per tap on the button
+  const NEW_EVERY_DAYS = 2;   // small and big numbers are not introduced within the same 2 days
 
   function dayString(date) {
     const p = n => String(n).padStart(2, '0');
@@ -13,7 +13,7 @@
     return dayString(new Date(y, m - 1, d + n));
   }
 
-  function emptyState() { return { upto: 0, cards: {}, own: [], newDay: '', newCount: 0, newGroups: [] }; }
+  function emptyState() { return { upto: 0, cards: {}, own: [], newDay: '', newGroups: [], wanted: 0 }; }
 
   // Accepts anything (old storage, imported file) and returns a clean state.
   function cleanState(raw) {
@@ -33,7 +33,7 @@
       }
     }
     s.newDay = String(raw.newDay || '');
-    s.newCount = Math.max(0, Math.floor(Number(raw.newCount)) || 0);
+    s.wanted = Math.max(0, Math.floor(Number(raw.wanted)) || 0);
     if (Array.isArray(raw.newGroups)) s.newGroups = raw.newGroups.filter(g => typeof g === 'string');
     return s;
   }
@@ -155,15 +155,19 @@
     return out;
   }
 
-  function newLeft(state, today) {
-    return inBlock(state, today) ? Math.max(0, NEW_PER_DAY - state.newCount) : NEW_PER_DAY;
+  // New cards come only on request: wanted = how many the learner asked for and has not seen yet.
+  // Own words were added by hand, so they always come.
+  const isOwn = id => id.startsWith('o:');
+  // How many cards of this deck are still unseen and may come now.
+  function newAvailable(cards, state, today) {
+    return queue(cards, Object.assign({}, state, { wanted: Infinity }), today).filter(c => !state.cards[c.id] && !isOwn(c.id)).length;
   }
-  // Day on which new cards come again (only meaningful when newLeft is 0).
-  function nextNewDay(state) {
-    return state.newDay ? addDays(state.newDay, NEW_EVERY_DAYS) : '';
+  function wantMore(cards, state, today) {
+    state.wanted = Math.min(state.wanted + NEW_STEP, newAvailable(cards, state, today));
+    return state;
   }
 
-  // Due reviews first, then new cards up to what is left of today's limit.
+  // Due reviews first, then the new cards that were asked for.
   // Cards with a start date (ab) stay hidden until that day. Their progress is kept.
   function visible(cards, today) { return cards.filter(c => !c.ab || c.ab <= today); }
 
@@ -172,12 +176,15 @@
     const due = cards.filter(c => state.cards[c.id] && state.cards[c.id].due <= today);
     // Cards of different groups (small numbers 1-99, big numbers 100+) never come new in the same block.
     const groups = new Set(inBlock(state, today) ? state.newGroups : []);
-    const fresh = [], left = newLeft(state, today);
+    const fresh = [];
+    let left = state.wanted;
     for (const c of cards) {
-      if (fresh.length >= left) break;
       if (state.cards[c.id]) continue;
+      if (isOwn(c.id)) { fresh.push(c); continue; }
+      if (left <= 0) continue;
       if (c.gruppe && [...groups].some(g => g !== c.gruppe)) continue;
       if (c.gruppe) groups.add(c.gruppe);
+      left -= 1;
       fresh.push(c);
     }
     return due.concat(fresh);
@@ -186,8 +193,8 @@
   function answer(state, id, good, today, gruppe) {
     const old = state.cards[id];
     if (!old) {
-      if (!inBlock(state, today)) { state.newDay = today; state.newCount = 0; state.newGroups = []; }
-      state.newCount += 1;
+      if (!inBlock(state, today)) { state.newDay = today; state.newGroups = []; }
+      if (!isOwn(id)) state.wanted = Math.max(0, state.wanted - 1);
       if (gruppe && !state.newGroups.includes(gruppe)) state.newGroups.push(gruppe);
     }
     const box = good ? Math.min(DAYS.length - 1, (old ? old.box : 0) + 1) : 0;
@@ -236,7 +243,7 @@
     return card.jp.replace(/[~～〜]/g, '').split('→')[0].trim();
   }
 
-  const api = { colorize, sayText, DAYS, NEW_PER_DAY, NEW_EVERY_DAYS, nextNewDay, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newLeft, visible, queue, answer };
+  const api = { colorize, sayText, DAYS, NEW_STEP, dayString, addDays, emptyState, cleanState, unlock, vocabCards, kanaCards, workCards, animeCards, phraseCards, allCards, number, zufallNumbers, randomize, newAvailable, wantMore, visible, queue, answer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);
