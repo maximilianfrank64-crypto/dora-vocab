@@ -1,9 +1,9 @@
 // User interface. All data stays in this browser (localStorage). Text is only set via textContent.
 (function () {
-  const KEY = 'dora-vocab-v1';
+  const KEY = 'dora-cards-v2'; // fresh start 27.12.2026, the old progress stays untouched under 'dora-vocab-v1'
   const L = window.Logic;
   const $ = id => document.getElementById(id);
-  let data = null, state = L.emptyState(), deck = 'all', pending = [], open = false;
+  let data = null, state = L.emptyState(), deck = 'phrases', pending = [], open = false;
 
   function load() {
     try { state = L.cleanState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { state = L.emptyState(); }
@@ -17,7 +17,7 @@
   const deckCards = () => deck === 'all' ? L.allCards(data, state) : deck === 'vocab' ? L.vocabCards(data, state) : deck === 'work' ? L.workCards(data) : deck === 'anime' ? L.animeCards(data) : deck === 'phrases' ? L.phraseCards(data) : L.kanaCards(data);
 
   // Every card of the chosen deck (vocabulary: unlocked videos plus own words).
-  const DECK_NAMES = { all: 'All cards', phrases: 'All phrases', vocab: 'All words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
+  const DECK_NAMES = { all: 'All cards', phrases: 'All phrases', vocab: 'My words', kana: 'All kana', work: 'All snow & work words', anime: 'All Doraemon words' };
   function showAll() {
     const words = cards();
     $('all-title').textContent = DECK_NAMES[deck] + ' (' + words.length + ')';
@@ -64,13 +64,9 @@
   }
   function show() {
     const card = current();
-    $('tab-all').setAttribute('aria-pressed', String(deck === 'all'));
     $('tab-vocab').setAttribute('aria-pressed', String(deck === 'vocab'));
-    $('tab-kana').setAttribute('aria-pressed', String(deck === 'kana'));
     $('tab-work').setAttribute('aria-pressed', String(deck === 'work'));
-    $('tab-anime').setAttribute('aria-pressed', String(deck === 'anime'));
     $('tab-phrases').setAttribute('aria-pressed', String(deck === 'phrases'));
-    $('upto').value = String(Math.min(state.upto, data.videos.length));
     const fresh = pending.filter(c => !state.cards[c.id]).length;
     const more = L.newAvailable(cards(), state, today()) - fresh > 0;
     $('count').textContent = pending.length ? pending.length + (pending.length === 1 ? ' card' : ' cards') + ' left' + (fresh ? ', ' + fresh + ' new' : ', no new ones') : '';
@@ -81,7 +77,7 @@
     $('empty').hidden = !!card;
     if (!card) {
       const all = cards();
-      if (!all.length) $('empty').textContent = "No words yet. Choose the video number above, or add your own word below.";
+      if (!all.length) $('empty').textContent = "No words yet. Add your own word below.";
       else if (more) $('empty').textContent = 'All reviews done. Want more? Tap the button above for new cards.';
       else $('empty').textContent = 'Done for today. Nothing is due right now.';
       return;
@@ -218,21 +214,16 @@
       const raw = JSON.parse(text);
       if (!raw || raw.app !== 'dora-vocab') throw new Error('not a backup');
       if (!confirm('Replace the progress on this device with the backup?')) return;
-      const upto = state.upto;
-      state = L.unlock(L.cleanState(raw), upto);
+      state = L.cleanState(raw);
+      state.upto = 0;
       save(); showOwn(); start();
       $('backup-info').textContent = 'Backup loaded.';
     }).catch(() => { $('backup-info').textContent = 'This file is not a Dora vocab backup.'; });
     event.target.value = '';
   }
 
-  // A home screen app has its own storage, so the link in Dora's message cannot unlock words there.
-  $('upto').addEventListener('change', e => { state.upto = Number(e.target.value); save(); start(); });
-  $('tab-all').addEventListener('click', () => { deck = 'all'; start(); });
   $('tab-vocab').addEventListener('click', () => { deck = 'vocab'; start(); });
-  $('tab-kana').addEventListener('click', () => { deck = 'kana'; start(); });
   $('tab-work').addEventListener('click', () => { deck = 'work'; start(); });
-  $('tab-anime').addEventListener('click', () => { deck = 'anime'; start(); });
   $('tab-phrases').addEventListener('click', () => { deck = 'phrases'; start(); });
   $('more').addEventListener('click', () => { L.wantMore(cards(), state, today()); save(); start(); });
   $('stop').addEventListener('click', () => { state.wanted = 0; save(); start(); });
@@ -246,12 +237,10 @@
   $('import').addEventListener('change', importBackup);
 
   load();
-  L.unlock(state, new URLSearchParams(location.search).get('upto'));
   save();
   fetch('audio.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(m => { audioMap = m || {}; }).catch(() => {});
   fetch('words.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
     data = d;
-    for (let n = 0; n <= d.videos.length; n++) $('upto').add(new Option(n ? String(n) : 'none', String(n)));
     showOwn();
     start();
   }).catch(() => { $('warning').textContent = 'Could not load the words. Please reload the page.'; });

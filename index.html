@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dora Vocab</title>
 <style>
-/* Hallmark app screen, custom direction: washi paper and indigo. apple-design: press feedback, calm motion. */
+/* Same look as before: washi paper and indigo. One thing to do per screen. */
 :root {
   --bg: #f3efe6; --card: #fffdf8; --text: #1d2233; --soft: #5c6072; --line: #ddd6c6;
   --accent: #26417e; --on-accent: #fffdf8; --good: #1d6b45; --on-good: #fffdf8; --again: #a23b22;
@@ -24,143 +24,134 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { overflow-x: clip; }
 html { background: var(--bg); color-scheme: light dark; }
-body { margin: 0 auto; max-width: 480px; padding: max(20px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)); color: var(--text); font: 100%/1.5 var(--font); -webkit-tap-highlight-color: transparent; }
-h1 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; margin: 0; }
+body { margin: 0 auto; max-width: 480px; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); color: var(--text); font: 100%/1.5 var(--font); -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; }
+h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: 1.125rem; margin: 28px 0 8px; }
 p { margin: 8px 0; }
-.soft { color: var(--soft); font-size: .875rem; }
-.speed { display: flex; align-items: center; gap: 12px; margin: 4px 4px 8px; }
-.speed input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
-#speed-value { min-width: 3.2em; text-align: right; }
-.unlock { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-select { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 44px; padding: 8px 12px; }
-button, input, .file { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 52px; padding: 10px 16px; }
-button, select, .file { cursor: pointer; font-weight: 600; touch-action: manipulation; user-select: none; transition: transform .16s ease-out, opacity .16s ease-out; }
-button:active, .file:active { transform: scale(.97); opacity: .85; transition-duration: .05s; }
+.soft { color: var(--soft); font-size: .9375rem; }
+[lang=ja] { font-family: var(--font-ja); }
+button, .file { font: inherit; font-weight: 600; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 52px; padding: 10px 16px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .16s ease-out; }
+button:active { transform: scale(.97); }
 :focus-visible, .file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
-.row { display: flex; gap: 10px; margin: 12px 0; }
-.row > * { flex: 1; min-width: 0; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 16px 0; background: var(--line); border-radius: 16px; }
-.tabs button { min-height: 44px; padding: 8px 4px; border: 0; border-radius: 12px; background: transparent; }
-.tabs button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: var(--shadow); }
-#count { min-height: 1.4em; text-align: center; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 20px; text-align: center; overflow-wrap: anywhere; }
-#card { display: flex; flex-direction: column; min-height: min(58vh, 460px); }
-#face { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
-#front { font: 500 clamp(2.75rem, 13vw, 3.75rem)/1.25 var(--font-ja); }
-#back { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; animation: rise .22s ease-out; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-#romaji { font-size: 1.125rem; color: var(--soft); }
-#english { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
-#hook { color: var(--soft); }
-/* Word colours for phrases: same colour = same word in Japanese, romaji and English. */
-.w { text-decoration: underline 2px; text-underline-offset: .18em; }
-#romaji .w { font-weight: 600; }
-.w0 { color: #b3261e; } .w1 { color: #1f5fbf; } .w2 { color: #1d7a46; }
-.w3 { color: #a85200; } .w4 { color: #7b3fb0; } .w5 { color: #0f7480; }
-@media (prefers-color-scheme: dark) {
-  .w0 { color: #ff8f80; } .w1 { color: #8ab4ff; } .w2 { color: #6fd39a; }
-  .w3 { color: #ffb45c; } .w4 { color: #cfa6ff; } .w5 { color: #5fd3dc; }
-}
-#english:empty, #hook:empty { display: none; }
-#say { width: 100%; margin-bottom: 10px; }
-#reveal { width: 100%; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-#answers { margin: 0; }
-#again { color: var(--again); border-color: var(--again); }
-#good { background: var(--good); border-color: var(--good); color: var(--on-good); }
-#empty { padding: 48px 20px; }
+.main { width: 100%; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 20px; }
+.bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--good); transition: width .5s ease-out; }
+a { color: var(--accent); font-weight: 600; }
+/* Start */
+.numbers { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0; }
+.numbers b { display: block; font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.main:disabled { opacity: .45; }
+#start { width: 100%; font-size: 1.25rem; min-height: 72px; margin-top: 16px; }
+.dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 8px 0; }
+.dots i { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); }
+.dots i.done { background: var(--good); border-color: var(--good); }
+.dots i.today { border-color: var(--accent); }
+.path { list-style: none; margin: 0; padding: 0; }
+.path li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; }
+.path li + li::before { content: ""; position: absolute; left: 21px; top: -8px; height: 16px; width: 2px; background: var(--line); }
+.path .nr { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 2px solid var(--line); background: var(--card); color: var(--soft); }
+.path .done .nr { background: var(--good); border-color: var(--good); color: var(--on-good); }
+.path .now .nr { border-color: var(--accent); color: var(--accent); }
+.path .later { color: var(--soft); }
+.path button { flex: 1; min-width: 0; min-height: 44px; padding: 4px 0; border: 0; background: none; text-align: left; }
 details { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 16px; }
 details[open] { padding-bottom: 16px; }
 summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
-form { display: grid; gap: 8px; }
-input { width: 100%; background: var(--bg); font-size: 1rem; }
-ul { list-style: none; padding: 0; margin-bottom: 0; }
-li { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; overflow-wrap: anywhere; }
-li span { min-width: 0; }
-#all-list li { display: block; border-top: 1px solid var(--line); padding-top: 8px; }
-#all-list b { font-family: var(--font-ja); font-size: 1.25rem; font-weight: 500; margin-right: 8px; }
-#all-list small { display: block; color: var(--soft); font-size: .875rem; }
-.file { display: block; text-align: center; position: relative; }
-.file input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
+.chart { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.chart button { padding: 6px 0; text-align: center; line-height: 1.2; }
+.chart b { display: block; font: 500 1.5rem var(--font-ja); }
+.chart small { color: var(--soft); font-weight: 400; }
+.row { display: flex; gap: 10px; margin: 12px 0; }
+.row > * { flex: 1; min-width: 0; text-align: center; }
+.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #warning { color: var(--again); }
-#watch-link { text-align: center; margin: 0 0 12px; }
-#watch-link a { color: var(--accent); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-  button:active, .file:active { transform: none; }
-}
+/* Session */
+#session { display: flex; flex-direction: column; min-height: calc(100dvh - 60px); }
+.top { display: flex; align-items: center; gap: 12px; }
+.top .bar { flex: 1; }
+.top button { min-height: 44px; padding: 6px 14px; }
+#stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+#task { color: var(--soft); text-align: center; margin: 0 0 12px; }
+.big { font-size: clamp(2rem, 11vw, 3.25rem); line-height: 1.25; text-align: center; font-weight: 500; margin: 0; }
+.mid { font-size: 1.375rem; font-weight: 600; line-height: 1.35; text-align: center; }
+.center { text-align: center; }
+.pattern { display: block; text-align: center; font-size: 1.25rem; font-weight: 700; color: var(--accent); margin: 8px 0; }
+.options { display: grid; gap: 10px; margin-top: 20px; }
+.options.two { grid-template-columns: 1fr 1fr; }
+.options button.right { background: var(--good); border-color: var(--good); color: var(--on-good); }
+.options button.wrong { border-color: var(--again); color: var(--again); }
+.options small { display: block; font-weight: 400; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 68px; margin: 12px 0; }
+.tiles.line { border-bottom: 2px solid var(--line); padding-bottom: 12px; }
+.tiles button { min-height: 60px; padding: 6px 12px; line-height: 1.2; }
+.tiles b { display: block; font: 500 1.25rem var(--font-ja); }
+.tiles small { color: var(--soft); font-weight: 400; }
+.tiles .used { visibility: hidden; }
+#foot { min-height: 128px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+#result { margin: 0; text-align: center; font-weight: 600; }
+#result.good { color: var(--good); }
+#result.bad { color: var(--again); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active { transform: none; } }
 </style>
 </head>
 <body>
-  <h1>Dora Vocab</h1>
-  <noscript><p>Please turn on JavaScript to study your cards.</p></noscript>
-  <label class="soft unlock">Words unlocked up to video <select id="upto"></select></label>
+  <noscript><p>Please turn on JavaScript.</p></noscript>
   <p id="warning" role="alert"></p>
 
-  <div class="row tabs">
-    <button type="button" id="tab-all" aria-pressed="true">All</button>
-    <button type="button" id="tab-phrases" aria-pressed="false">Phrases</button>
-    <button type="button" id="tab-vocab" aria-pressed="false">Vocabulary</button>
-    <button type="button" id="tab-kana" aria-pressed="false">Hiragana</button>
-    <button type="button" id="tab-work" aria-pressed="false">Snow &amp; work</button>
-    <button type="button" id="tab-anime" aria-pressed="false">Doraemon</button>
-  </div>
-  <p id="watch-link"><a href="watch.html">&#9654; Watch Doraemon with subtitles</a></p>
-
-  <p class="soft" id="count"></p>
-  <div class="row" id="new-row">
-    <button type="button" id="more" hidden></button>
-    <button type="button" id="stop" hidden>No new cards</button>
-  </div>
-  <div class="card" id="card" hidden>
-    <div id="face">
-    <div id="front" lang="ja"></div>
-    <p id="romaji"></p>
-    <div id="back" hidden>
-      
-      <p id="english"></p>
-      <p id="hook"></p>
+  <main id="home" hidden>
+    <h1>My way to Japanese</h1>
+    <div class="numbers">
+      <div><b id="n-streak"></b><span class="soft">days streak</span></div>
+      <div><b id="n-level"></b><span class="soft">levels done</span></div>
+      <div><b id="n-points"></b><span class="soft">points</span></div>
     </div>
+    <div class="card">
+      <strong id="known"></strong>
+      <div class="bar" style="margin:8px 0"><i id="known-bar"></i></div>
+      <span class="soft" id="learning"></span>
+      <button type="button" class="main" id="start"></button>
+      <p class="soft center" id="today-info"></p>
     </div>
-    <button type="button" id="say">Listen</button>
-    <label class="soft speed">Speed <input type="range" id="speed" min="50" max="120" step="10" value="100"><span id="speed-value">100 %</span></label>
-    <button type="button" id="reveal">Show answer</button>
-    <div class="row" id="answers" hidden>
-      <button type="button" id="again">Again</button>
-      <button type="button" id="good">Good</button>
+    <h2 id="dots-title"></h2>
+    <div class="dots" id="dots" role="img"></div>
+    <p class="soft">One missed day does not end your streak.</p>
+    <h2>Levels</h2>
+    <ol class="path" id="path"></ol>
+    <details>
+      <summary>Hiragana chart</summary>
+      <p class="soft">You only need to recognise them. Tap one to hear it.</p>
+      <div class="chart" id="chart"></div>
+    </details>
+    <details>
+      <summary>Extra (optional)</summary>
+      <p><a href="cards.html">Cards: phrases, snow &amp; work, my words</a></p>
+    </details>
+    <details>
+      <summary>Backup</summary>
+      <p class="soft">Your progress is saved only on this device, in this browser. Always open the app the same way.</p>
+      <div class="row">
+        <button type="button" id="export">Export</button>
+        <label class="file">Import<input type="file" id="import" accept="application/json,.json"></label>
+      </div>
+      <p class="soft" id="backup-info" role="status"></p>
+    </details>
+  </main>
+
+  <main id="session" hidden>
+    <div class="top">
+      <button type="button" id="quit">Close</button>
+      <div class="bar"><i id="progress"></i></div>
     </div>
-  </div>
-  <p class="card" id="empty" hidden></p>
-
-  <details>
-    <summary id="all-title">All words</summary>
-    <ul id="all-list"></ul>
-  </details>
-
-  <details>
-    <summary>My own words</summary>
-    <form id="own-form">
-      <input id="f-jp" placeholder="Japanese" aria-label="Japanese" required lang="ja">
-      <input id="f-romaji" placeholder="Romaji (reading)" aria-label="Romaji" autocapitalize="off">
-      <input id="f-en" placeholder="English" aria-label="English" required>
-      <input id="f-merk" placeholder="Memory hook (optional)" aria-label="Memory hook">
-      <button type="submit">Add word</button>
-    </form>
-    <ul id="own-list"></ul>
-  </details>
-
-  <details>
-    <summary>Backup</summary>
-    <p class="soft">Your progress is saved only in this browser on this device. Export it to keep a copy or to move it.</p>
-    <div class="row">
-      <button type="button" id="export">Export</button>
-      <label class="file">Import<input type="file" id="import" accept="application/json,.json"></label>
+    <div id="stage"></div>
+    <div id="foot">
+      <p id="result" role="status"></p>
+      <button type="button" class="main" id="next"></button>
     </div>
-    <p class="soft" id="backup-info" role="status"></p>
-  </details>
+  </main>
 
-  <script src="logic.js?v=13"></script>
-  <script src="app.js?v=16"></script>
+  <script src="path-logic.js?v=1"></script>
+  <script src="path.js?v=1"></script>
 </body>
 </html>
