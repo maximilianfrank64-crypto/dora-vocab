@@ -76,7 +76,7 @@
     const tiles = sentence.tiles.concat(level.extra ? [level.extra] : []);
     let mixed = shuffle(tiles, rnd);
     for (let i = 0; i < 5 && mixed.slice(0, sentence.tiles.length).every((t, n) => t === tiles[n]); i++) mixed = shuffle(tiles, rnd);
-    return { type: 'build', sentence, pattern: level.pattern, tiles: mixed };
+    return { type: 'build', sentence, pattern: sentence.pattern || level.pattern, tiles: mixed };
   }
 
   // Is a new level coming today? One per day, and only when the reviews fit.

@@ -121,6 +121,15 @@
     const task = el('p', '', 'Level ' + l.nr + ': ' + l.title);
     task.id = 'task';
     stage.append(task, el('strong', 'pattern', l.pattern), el('p', 'center', l.rule));
+    if (l.forms.length) {
+      const list = el('div', 'forms');
+      for (const f of l.forms) {
+        const base = P.allWords(data).find(w => w.jp === f.base), row = el('p');
+        row.append(ja('b', '', f.base + ' \u2192 ' + f.jp), el('small', '', base.romaji + ' \u2192 ' + f.romaji + ' = ' + f.en));
+        list.append(row);
+      }
+      stage.append(list);
+    }
     const card = el('div', 'card center');
     card.style.marginTop = '16px';
     card.append(ja('p', 'mid', text), el('p', 'soft', P.romajiOf(x)), el('p', '', x.en), listen(text));
