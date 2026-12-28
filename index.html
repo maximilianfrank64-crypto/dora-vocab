@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="en">
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
@@ -24,6 +24,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Every text is there in both languages, the switch shows one of them. */
+html[data-ui=en] .de, html[data-ui=de] .en { display: none; }
 html { background: var(--bg); color-scheme: light dark; }
 body { margin: 0 auto; max-width: 480px; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); color: var(--text); font: 100%/1.5 var(--font); -webkit-tap-highlight-color: transparent; overflow-wrap: anywhere; }
 h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
@@ -72,6 +74,8 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
 #session { display: flex; flex-direction: column; min-height: calc(100dvh - 60px); }
 .top { display: flex; align-items: center; gap: 12px; }
 .top .bar { flex: 1; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lang { flex: none; min-height: 44px; padding: 6px 14px; color: var(--accent); }
 .top button { min-height: 44px; padding: 6px 14px; }
 #stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
 #task { color: var(--soft); text-align: center; margin: 0 0 12px; }
@@ -105,11 +109,14 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
   <p id="warning" role="alert"></p>
 
   <main id="home" hidden>
-    <h1>My way to Japanese</h1>
+    <div class="head">
+      <h1><span class="en" lang="en">My way to Japanese</span><span class="de" lang="de">Mein Weg zu Japanisch</span></h1>
+      <button type="button" class="lang"><span class="en" lang="en">Deutsch</span><span class="de" lang="de">English</span></button>
+    </div>
     <div class="numbers">
-      <div><b id="n-streak"></b><span class="soft">days streak</span></div>
-      <div><b id="n-level"></b><span class="soft">levels done</span></div>
-      <div><b id="n-points"></b><span class="soft">points</span></div>
+      <div><b id="n-streak"></b><span class="soft"><span class="en" lang="en">days streak</span><span class="de" lang="de">Tage Serie</span></span></div>
+      <div><b id="n-level"></b><span class="soft"><span class="en" lang="en">levels done</span><span class="de" lang="de">Level fertig</span></span></div>
+      <div><b id="n-points"></b><span class="soft"><span class="en" lang="en">points</span><span class="de" lang="de">Punkte</span></span></div>
     </div>
     <div class="card">
       <strong id="known"></strong>
@@ -117,32 +124,32 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
       <span class="soft" id="learning"></span>
       <button type="button" class="main" id="start"></button>
       <p class="soft center" id="today-info"></p>
-      <button type="button" id="review" hidden>Review only</button>
+      <button type="button" id="review" hidden><span class="en" lang="en">Review only</span><span class="de" lang="de">Nur wiederholen</span></button>
     </div>
     <h2 id="dots-title"></h2>
     <div class="dots" id="dots" role="img"></div>
-    <p class="soft">One missed day does not end your streak.</p>
+    <p class="soft"><span class="en" lang="en">One missed day does not end your streak.</span><span class="de" lang="de">Ein verpasster Tag beendet deine Serie nicht.</span></p>
     <h2 id="stage-title"></h2>
     <ol class="path" id="path"></ol>
     <details>
-      <summary>All levels</summary>
+      <summary><span class="en" lang="en">All levels</span><span class="de" lang="de">Alle Level</span></summary>
       <div id="all-levels"></div>
     </details>
     <details>
-      <summary>Kana chart</summary>
-      <p class="soft">You only need to recognise them. Tap one to hear it.</p>
+      <summary><span class="en" lang="en">Kana chart</span><span class="de" lang="de">Kana-Tabelle</span></summary>
+      <p class="soft"><span class="en" lang="en">You only need to recognise them. Tap one to hear it.</span><span class="de" lang="de">Du musst sie nur erkennen. Tippe auf ein Zeichen, um es zu hören.</span></p>
       <div id="chart"></div>
     </details>
     <details>
-      <summary>Extra (optional)</summary>
-      <p><a href="cards.html">Cards: phrases, snow &amp; work, my words</a></p>
+      <summary><span class="en" lang="en">Extra (optional)</span><span class="de" lang="de">Extra (freiwillig)</span></summary>
+      <p><a href="cards.html"><span class="en" lang="en">Cards: phrases, snow &amp; work, my words</span><span class="de" lang="de">Karten: Sätze, Schnee und Arbeit, meine Wörter (auf Englisch)</span></a></p>
     </details>
     <details>
-      <summary>Backup</summary>
-      <p class="soft">Your progress is saved only on this device, in this browser. Always open the app the same way.</p>
+      <summary><span class="en" lang="en">Backup</span><span class="de" lang="de">Sicherung</span></summary>
+      <p class="soft"><span class="en" lang="en">Your progress is saved only on this device, in this browser. Always open the app the same way.</span><span class="de" lang="de">Dein Fortschritt ist nur auf diesem Gerät in diesem Browser gespeichert. Öffne die App immer auf demselben Weg.</span></p>
       <div class="row">
-        <button type="button" id="export">Export</button>
-        <label class="file">Import<input type="file" id="import" accept="application/json,.json"></label>
+        <button type="button" id="export"><span class="en" lang="en">Export</span><span class="de" lang="de">Speichern</span></button>
+        <label class="file"><span class="en" lang="en">Import</span><span class="de" lang="de">Laden</span><input type="file" id="import" accept="application/json,.json"></label>
       </div>
       <p class="soft" id="backup-info" role="status"></p>
     </details>
@@ -150,18 +157,19 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
 
   <main id="session" hidden>
     <div class="top">
-      <button type="button" id="quit">Close</button>
+      <button type="button" id="quit"><span class="en" lang="en">Close</span><span class="de" lang="de">Schließen</span></button>
       <div class="bar"><i id="progress"></i></div>
+      <button type="button" class="lang"><span class="en" lang="en">Deutsch</span><span class="de" lang="de">English</span></button>
     </div>
     <div id="stage"></div>
     <div id="foot">
       <p id="result" role="status"></p>
       <button type="button" class="main" id="next"></button>
-      <button type="button" id="finish" hidden>Finish</button>
+      <button type="button" id="finish" hidden><span class="en" lang="en">Finish</span><span class="de" lang="de">Fertig</span></button>
     </div>
   </main>
 
-  <script src="path-logic.js?v=4"></script>
-  <script src="path.js?v=4"></script>
+  <script src="path-logic.js?v=5"></script>
+  <script src="path.js?v=5"></script>
 </body>
 </html>

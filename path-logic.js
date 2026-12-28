@@ -55,11 +55,11 @@
   }
 
   function options(all, right, key, rnd) {
-    const seen = new Set([right[key]]), out = [right];
+    const seen = new Set([right[key], right.de]), out = [right];
     for (const x of shuffle(all, rnd)) {
       if (out.length === 4) break;
-      if (seen.has(x[key]) || x.jp === right.jp || x.romaji === right.romaji) continue; // same sound = unfair when listening
-      seen.add(x[key]); out.push(x);
+      if (seen.has(x[key]) || (x.de && seen.has(x.de)) || x.jp === right.jp || x.romaji === right.romaji) continue; // same sound = unfair when listening
+      seen.add(x[key]); if (x.de) seen.add(x.de); out.push(x);
     }
     return shuffle(out, rnd);
   }
@@ -77,7 +77,7 @@
     const tiles = sentence.tiles.concat(level.extra ? [level.extra] : []);
     let mixed = shuffle(tiles, rnd);
     for (let i = 0; i < 5 && mixed.slice(0, sentence.tiles.length).every((t, n) => t === tiles[n]); i++) mixed = shuffle(tiles, rnd);
-    return { type: 'build', listen: !!listen, sentence, pattern: sentence.pattern || level.pattern, tiles: mixed };
+    return { type: 'build', listen: !!listen, sentence, pattern: sentence.pattern || level.pattern, patternDe: sentence.patternDe || level.patternDe, tiles: mixed };
   }
 
   // Does the first session of the day bring a new level? Only when the reviews fit. More levels: mode 'level'.
