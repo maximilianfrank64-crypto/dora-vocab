@@ -122,12 +122,16 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
     <h2 id="dots-title"></h2>
     <div class="dots" id="dots" role="img"></div>
     <p class="soft">One missed day does not end your streak.</p>
-    <h2>Levels</h2>
+    <h2 id="stage-title"></h2>
     <ol class="path" id="path"></ol>
     <details>
-      <summary>Hiragana chart</summary>
+      <summary>All levels</summary>
+      <div id="all-levels"></div>
+    </details>
+    <details>
+      <summary>Kana chart</summary>
       <p class="soft">You only need to recognise them. Tap one to hear it.</p>
-      <div class="chart" id="chart"></div>
+      <div id="chart"></div>
     </details>
     <details>
       <summary>Extra (optional)</summary>
@@ -157,7 +161,7 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
     </div>
   </main>
 
-  <script src="path-logic.js?v=3"></script>
-  <script src="path.js?v=3"></script>
+  <script src="path-logic.js?v=4"></script>
+  <script src="path.js?v=4"></script>
 </body>
 </html>

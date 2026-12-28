@@ -40,7 +40,7 @@
     run = null;
     $('session').hidden = true;
     $('home').hidden = false;
-    const t = today(), total = P.allWords(data).length, known = P.wordsKnown(data, state).length;
+    const t = today(), known = P.wordsKnown(data, state).length, total = P.goal(data, known);
     const started = P.wordsStarted(data, state).length, done = state.days.includes(t);
     $('n-streak').textContent = P.streak(state, t);
     $('n-level').textContent = state.level + '/' + data.levels.length;
@@ -50,7 +50,7 @@
     $('learning').textContent = started - known > 0 ? (started - known) + ' more in practice. A word counts after correct answers on 3 different days.' : 'A word counts after correct answers on 3 different days.';
     const l = data.levels[state.level];
     startMode = !done ? '' : l ? 'level' : 'review';
-    $('start').textContent = !done ? 'Today (about 5 min)' : l ? 'Play level ' + l.nr : 'Practice more';
+    $('start').textContent = !done ? 'Today (about 8 min)' : l ? 'Play level ' + l.nr : 'Practice more';
     $('review').hidden = !done || !l;
     $('today-info').textContent = done ? 'Daily goal done.' + (l ? ' Next: ' + l.title : ' All levels done!')
       : P.newLevelToday(data, state, t) ? 'Level ' + l.nr + ': ' + l.title : 'Review day. No new words.';
@@ -59,8 +59,20 @@
     $('dots').setAttribute('aria-label', n + ' of 14 days practised');
     $('dots').textContent = '';
     for (const d of dots) $('dots').append(el('i', (d.done ? 'done' : '') + (d.today ? ' today' : '')));
-    $('path').textContent = '';
-    for (const x of data.levels) {
+    // Only the current stage is open, the others are in "All levels".
+    const now = P.stage(data, state);
+    $('stage-title').textContent = 'Stage ' + now.nr + ' of ' + now.of;
+    levelList($('path'), now.levels);
+    $('all-levels').textContent = '';
+    for (let i = 0; i < now.of; i++) {
+      const ol = el('ol', 'path');
+      levelList(ol, data.levels.slice(i * P.STAGE, (i + 1) * P.STAGE));
+      $('all-levels').append(el('h2', '', 'Stage ' + (i + 1)), ol);
+    }
+  }
+  function levelList(box, levels) {
+    box.textContent = '';
+    for (const x of levels) {
       const isDone = x.nr <= state.level, now = x.nr === state.level + 1;
       const li = el('li', isDone ? 'done' : now ? 'now' : 'later');
       li.append(el('span', 'nr', isDone ? '\u2713' : String(x.nr)));
@@ -70,15 +82,20 @@
         b.addEventListener('click', () => begin({ steps: [{ type: 'rule', level: x }], level: 0, look: true }));
         li.append(b);
       } else li.append(el('span', '', x.title + (now ? ' (next)' : '')));
-      $('path').append(li);
+      box.append(li);
     }
   }
   function chart() {
-    for (const k of data.levels.flatMap(l => l.kana)) {
-      const b = el('button');
-      b.append(ja('b', '', k.jp), el('small', '', k.romaji));
-      b.addEventListener('click', () => say(k.jp));
-      $('chart').append(b);
+    const all = data.levels.flatMap(l => l.kana), kata = k => k.jp >= '\u30a1', marks = k => !kata(k) && k.jp.normalize('NFD').length > 1;
+    for (const [name, list] of [['Hiragana', all.filter(k => !kata(k) && !marks(k))], ['Hiragana with marks', all.filter(marks)], ['Katakana', all.filter(kata)]]) {
+      const box = el('div', 'chart');
+      for (const k of list) {
+        const b = el('button');
+        b.append(ja('b', '', k.jp), el('small', '', k.romaji));
+        b.addEventListener('click', () => say(k.jp));
+        box.append(b);
+      }
+      $('chart').append(el('h2', '', name), box);
     }
   }
 
@@ -148,13 +165,28 @@
     next('Got it', advance);
   }
 
+  // Listening: the text stays hidden until the answer. "Show text" helps when the sound is off.
+  function ear(text, show) {
+    const box = el('div', 'row'), a = el('button', '', 'Listen'), b = el('button', '', 'Show text');
+    a.addEventListener('click', () => say(text));
+    b.addEventListener('click', () => { b.disabled = true; show(); });
+    box.append(a, b);
+    say(text);
+    return box;
+  }
+
   // Words and kana: tap the right one of four answers.
   function choice(st, stage) {
-    const isKana = st.type === 'kana', right = isKana ? st.kana : st.word, rev = !isKana && st.toJapanese;
-    const task = el('p', '', isKana ? 'Which sound is this?' : rev ? 'How do you say it in Japanese?' : 'What does it mean?');
+    const isKana = st.type === 'kana', right = isKana ? st.kana : st.word, rev = !isKana && st.toJapanese, hear = !isKana && st.listen && audio[right.jp];
+    const task = el('p', '', isKana ? 'Which sound is this?' : hear ? 'Listen: what does it mean?' : rev ? 'How do you say it in Japanese?' : 'What does it mean?');
     task.id = 'task';
     stage.append(task);
-    if (rev) stage.append(el('p', 'mid', right.en));
+    const secret = el('div');
+    if (hear) {
+      secret.hidden = true;
+      secret.append(ja('p', 'big', right.jp), el('p', 'soft center', right.romaji));
+      stage.append(secret, ear(right.jp, () => { secret.hidden = false; }));
+    } else if (rev) stage.append(el('p', 'mid', right.en));
     else {
       stage.append(ja('p', 'big', right.jp));
       if (!isKana) { stage.append(el('p', 'soft center', right.romaji)); say(right.jp); }
@@ -168,6 +200,7 @@
         const good = o === right;
         buttons.forEach((x, i) => { x.disabled = true; if (st.options[i] === right) x.classList.add('right'); });
         if (!good) { b.classList.add('wrong'); again(st); }
+        secret.hidden = false;
         if (!isKana) P.answerWord(state, right.jp, good, today());
         scored(good, st.retry);
         save();
@@ -183,10 +216,15 @@
 
   // Puzzle: put the pieces in order. Tap a piece to place it, tap it again to take it back.
   function build(st, stage) {
-    const x = st.sentence, picked = [], task = el('p', '', 'Build the sentence');
+    const x = st.sentence, picked = [], hear = st.listen && audio[P.jpOf(x)], task = el('p', '', hear ? 'Listen and build the sentence' : 'Build the sentence');
     task.id = 'task';
     const line = el('div', 'tiles line'), pool = el('div', 'tiles');
-    stage.append(task, el('p', 'mid', x.en), el('p', 'soft center', 'Pattern: ' + st.pattern), line, pool);
+    const secret = el('div');
+    secret.append(el('p', 'mid', x.en), el('p', 'soft center', 'Pattern: ' + st.pattern));
+    secret.hidden = !!hear;
+    stage.append(task, secret);
+    if (hear) stage.append(ear(P.jpOf(x), () => { secret.hidden = false; }));
+    stage.append(line, pool);
     const tile = t => { const b = el('button'); b.append(ja('b', '', t[0]), el('small', '', t[1])); return b; };
     const poolButtons = st.tiles.map((t, i) => {
       const b = tile(t);
@@ -208,6 +246,7 @@
     function check() {
       const r = P.checkBuild(x, picked.map(i => st.tiles[i])), good = r !== 'wrong', text = P.jpOf(x);
       stage.querySelectorAll('.tiles button').forEach(b => { b.disabled = true; });
+      secret.hidden = false;
       if (!good) again(st);
       scored(good, st.retry);
       save();
@@ -230,7 +269,7 @@
     const firstToday = !state.days.includes(today());
     P.finish(state, today(), run.level);
     save();
-    const known = P.wordsKnown(data, state).length, total = P.allWords(data).length, stage = $('stage'), box = el('div', 'card center');
+    const known = P.wordsKnown(data, state).length, total = P.goal(data, known), stage = $('stage'), box = el('div', 'card center');
     box.append(el('p', 'mid', run.level ? 'Level ' + run.level + ' done!' : firstToday ? 'Done for today!' : 'Extra round done!'));
     box.append(el('p', 'big', '+' + run.points), el('p', 'soft', 'points'));
     const bar = el('div', 'bar'), fill = el('i');
