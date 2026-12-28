@@ -3,7 +3,7 @@
   const KEY = 'dora-path-v1';
   const P = window.Path;
   const $ = id => document.getElementById(id);
-  let data = null, state = P.emptyState(), audio = {}, player = null, run = null;
+  let data = null, state = P.emptyState(), audio = {}, player = null, run = null, startMode = '';
   const today = () => P.dayString(new Date());
 
   function load() {
@@ -48,10 +48,11 @@
     $('known').textContent = known + ' of ' + total + ' words known';
     $('known-bar').style.width = known / total * 100 + '%';
     $('learning').textContent = started - known > 0 ? (started - known) + ' more in practice. A word counts after correct answers on 3 different days.' : 'A word counts after correct answers on 3 different days.';
-    $('start').textContent = done ? 'Practice more (optional)' : 'Today (about 5 min)';
-    $('start').classList.toggle('main', !done);
     const l = data.levels[state.level];
-    $('today-info').textContent = done ? 'Done for today. See you tomorrow!'
+    startMode = !done ? '' : l ? 'level' : 'review';
+    $('start').textContent = !done ? 'Today (about 5 min)' : l ? 'Play level ' + l.nr : 'Practice more';
+    $('review').hidden = !done || !l;
+    $('today-info').textContent = done ? 'Daily goal done.' + (l ? ' Next: ' + l.title : ' All levels done!')
       : P.newLevelToday(data, state, t) ? 'Level ' + l.nr + ': ' + l.title : 'Review day. No new words.';
     const dots = P.dots(state, t), n = dots.filter(d => d.done).length;
     $('dots-title').textContent = n + ' of 14 days (goal: 10)';
@@ -111,6 +112,7 @@
     stage.textContent = '';
     result('', '');
     next('');
+    $('finish').hidden = true;
     window.scrollTo(0, 0);
     if (!st) return run.look ? home() : end();
     ({ rule, word, quiz: choice, kana: choice, build })[st.type](st, stage);
@@ -238,7 +240,10 @@
     box.append(bar, el('p', '', known + ' of ' + total + ' words known'), el('p', '', 'Streak: ' + s + (s === 1 ? ' day' : ' days')));
     stage.append(box);
     requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = known / total * 100 + '%'; }));
-    next('Finish', home);
+    if (state.level < data.levels.length) {
+      next('Play level ' + (state.level + 1), () => play('level'));
+      $('finish').hidden = false;
+    } else next('Finish', home);
   }
 
   // ---------- Backup ----------
@@ -263,7 +268,10 @@
     }).catch(() => { $('backup-info').textContent = 'This file is not a backup of this app.'; });
   }
 
-  $('start').addEventListener('click', () => begin(P.session(data, state, today(), state.days.includes(today()))));
+  const play = mode => begin(P.session(data, state, today(), mode));
+  $('start').addEventListener('click', () => play(startMode));
+  $('review').addEventListener('click', () => play('review'));
+  $('finish').addEventListener('click', home);
   $('quit').addEventListener('click', home);
   $('export').addEventListener('click', exportBackup);
   $('import').addEventListener('change', importBackup);

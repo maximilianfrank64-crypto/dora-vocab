@@ -79,18 +79,24 @@
     return { type: 'build', sentence, pattern: sentence.pattern || level.pattern, tiles: mixed };
   }
 
-  // Is a new level coming today? One per day, and only when the reviews fit.
+  // Does the first session of the day bring a new level? Only when the reviews fit. More levels: mode 'level'.
   function newLevelToday(data, s, today) {
     return s.level < data.levels.length && s.levelDay !== today && dueWords(data, s, today).length <= MAX_REVIEW;
   }
 
-  // Today's session. practice = extra round without a new level.
-  function session(data, s, today, practice, rnd) {
+  // Today's session. mode 'review' = extra round without a new level,
+  // 'level' = extra level: short review (waiting words, else the last level), then the next level.
+  function session(data, s, today, mode, rnd) {
     rnd = rnd || Math.random;
     const done = levelsDone(data, s), steps = [];
     let review = dueWords(data, s, today).slice(0, MAX_REVIEW);
-    const withLevel = !practice && newLevelToday(data, s, today);
-    if (!withLevel && review.length < 8) {
+    const extra = mode === 'level' && s.level < data.levels.length;
+    const withLevel = extra || (!mode && newLevelToday(data, s, today));
+    if (extra) {
+      const last = done.length ? done[done.length - 1].words : [];
+      review = review.slice(0, 8);
+      if (review.length < 3) review = review.concat(shuffle(last.filter(w => !review.includes(w)), rnd).slice(0, 3 - review.length));
+    } else if (!withLevel && review.length < 8) {
       const more = shuffle(wordsStarted(data, s).filter(w => !review.includes(w)), rnd).sort((a, b) => s.cards[a.jp].box - s.cards[b.jp].box);
       review = review.concat(more.slice(0, 8 - review.length));
     }

@@ -67,6 +67,7 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
 .row > * { flex: 1; min-width: 0; text-align: center; }
 .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #warning { color: var(--again); }
+#review { width: 100%; }
 /* Session */
 #session { display: flex; flex-direction: column; min-height: calc(100dvh - 60px); }
 .top { display: flex; align-items: center; gap: 12px; }
@@ -116,6 +117,7 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
       <span class="soft" id="learning"></span>
       <button type="button" class="main" id="start"></button>
       <p class="soft center" id="today-info"></p>
+      <button type="button" id="review" hidden>Review only</button>
     </div>
     <h2 id="dots-title"></h2>
     <div class="dots" id="dots" role="img"></div>
@@ -151,10 +153,11 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
     <div id="foot">
       <p id="result" role="status"></p>
       <button type="button" class="main" id="next"></button>
+      <button type="button" id="finish" hidden>Finish</button>
     </div>
   </main>
 
-  <script src="path-logic.js?v=2"></script>
-  <script src="path.js?v=2"></script>
+  <script src="path-logic.js?v=3"></script>
+  <script src="path.js?v=3"></script>
 </body>
 </html>
